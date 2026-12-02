@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<!-- StockFlow · Página Início (index.html)
+     Arquitetura: um HTML por página + css/style.css + js/ (um arquivo por funcionalidade). -->
+<html lang="pt-BR" data-theme="claro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StockFlow · Início</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <!-- CSS compartilhado por todas as páginas do StockFlow -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- =====================================================
+       ÍCONES (sprite SVG)
+       Declaramos cada ícone uma vez e reutilizamos com <use>.
+       ===================================================== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+      <symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+      <symbol id="i-trend" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+
+      <!-- ===== LOGOTIPOS DOS CANAIS (desenhados em SVG, 54x54) ===== -->
+      <!-- Loja Física: tile lilás com ícone de loja -->
+      <symbol id="l-loja" viewBox="0 0 54 54">
+        <rect width="54" height="54" rx="14" style="fill:var(--roxo-claro)"/>
+        <g transform="translate(14 14) scale(1.1)" fill="none" style="stroke:var(--roxo)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+          <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/>
+          <path d="M2 7h20v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-2-.9 2.7 2.7 0 0 1-4 0 2.7 2.7 0 0 1-4 0 2.7 2.7 0 0 1-4 0A2 2 0 0 1 2 10z"/>
+        </g>
+      </symbol>
+      <!-- Shopee: fundo laranja, sacola branca com "S" e o nome embaixo -->
+      <symbol id="l-shopee" viewBox="0 0 54 54">
+        <rect width="54" height="54" rx="14" fill="#ee4d2d"/>
+        <path d="M22 17v-2a5 5 0 0 1 10 0v2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <path d="M16.5 17h21l-1.5 19.2a2 2 0 0 1-2 1.8H20a2 2 0 0 1-2-1.8z" fill="#fff"/>
+        <text x="27" y="33" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#ee4d2d">S</text>
+        <text x="27" y="48" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.5" font-weight="700" fill="#fff">Shopee</text>
+      </symbol>
+      <!-- Mercado Livre: elipse amarela com aperto de mãos e o nome embaixo -->
+      <symbol id="l-mercado" viewBox="0 0 54 54">
+        <rect width="54" height="54" rx="14" fill="#fff" style="stroke:var(--borda)"/>
+        <ellipse cx="27" cy="19" rx="17" ry="11" fill="#ffe600" stroke="#2d3277" stroke-width="1.4"/>
+        <path d="M13.5 20q4-5 9-4l5 1q4-2 9 2M13.5 20q3 3 7 4l4 2q2 1 4-1l5-3q3-1 5-2" fill="none" stroke="#2d3277" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="27" y="39" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.5" font-weight="700" fill="#2d3277">mercado</text>
+        <text x="27" y="47" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.5" font-weight="700" fill="#2d3277">livre</text>
+      </symbol>
+      <!-- Amazon: letra "a" preta com o sorriso laranja -->
+      <symbol id="l-amazon" viewBox="0 0 54 54">
+        <rect width="54" height="54" rx="14" fill="#fff" style="stroke:var(--borda)"/>
+        <text x="27" y="33" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#111">a</text>
+        <path d="M14 38q13 9 26 0" fill="none" stroke="#ff9900" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M36.5 33.5l4.5 3.4-5.4 1.4z" fill="#ff9900"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- =====================================================
+       MENU LATERAL (fixo na tela)
+       Este bloco, o sprite de ícones acima e o <header> são
+       iguais em todas as páginas. Ao criar uma nova página,
+       copie-os e mude só a classe "ativo" para o item certo.
+       ===================================================== -->
+  <aside class="menu">
+    <div class="menu__logo">LM</div>
+
+    <nav class="menu__nav">
+      <a href="index.html" class="menu__item ativo" aria-current="page">
+        <svg class="icone"><use href="#i-home"/></svg><span>Início</span>
+      </a>
+      <a href="estoque.html" class="menu__item">
+        <svg class="icone"><use href="#i-box"/></svg><span>Estoque</span>
+      </a>
+      <a href="cadastro.html" class="menu__item">
+        <svg class="icone"><use href="#i-plus"/></svg><span>Cadastrar</span>
+      </a>
+      <a href="pdv.html" class="menu__item">
+        <svg class="icone"><use href="#i-cart"/></svg><span>PDV</span>
+      </a>
+      <a href="relatorios.html" class="menu__item">
+        <svg class="icone"><use href="#i-chart"/></svg><span>Relatório</span>
+      </a>
+      <a href="ecommerce.html" class="menu__item">
+        <svg class="icone"><use href="#i-store"/></svg><span>E-commerces</span>
+      </a>
+    </nav>
+
+    <div class="menu__ajuda">
+      <p>Precisa de ajuda?</p>
+      <a href="#">Fale com o suporte</a>
+    </div>
+  </aside>
+
+  <!-- =====================================================
+       ÁREA PRINCIPAL (rola na vertical)
+       ===================================================== -->
+  <div class="principal">
+
+    <!-- Cabeçalho (igual em todas as páginas; só o título "Olá, Liz!" muda) -->
+    <header class="topo">
+      <div>
+        <span class="rotulo">Painel de gestão</span>
+        <h1>Olá, Liz!</h1>
+      </div>
+
+      <div class="topo__direita">
+        <div class="loja">
+          <div class="loja__avatar">LIZ</div>
+          <div>
+            <strong>Liz Moda Feminina</strong>
+            <span class="loja__data"><svg class="icone"><use href="#i-calendar"/></svg> Hoje</span>
+          </div>
+        </div>
+
+        <!-- Botão que alterna o tema claro/escuro -->
+        <button class="botao-tema" id="botaoTema" type="button">
+          <svg class="icone" id="iconeTema"><use href="#i-moon"/></svg>
+          <span id="textoTema">Escuro</span>
+        </button>
+
+        <!-- Chave geral: liga/desliga todos os canais -->
+        <label class="pilula-canais">
+          <input type="checkbox" class="chave" id="chaveTodos" checked>
+          <span class="chave__visual"></span>
+          <span id="textoPilula">Todos os Canais Ativos</span>
+        </label>
+      </div>
+    </header>
+
+    <main class="conteudo">
+
+      <!-- Faixa roxa: resumo do dia -->
+      <section class="heroi">
+        <div class="heroi__texto">
+          <span class="etiqueta">Resumo de hoje</span>
+          <h2>Seu negócio, de um jeito simples.</h2>
+          <p>Veja o que precisa da sua atenção e escolha por onde começar.</p>
+        </div>
+
+        <div class="heroi__arte" aria-hidden="true">
+          <div class="chip chip--alta">
+            <svg class="icone"><use href="#i-trend"/></svg>
+            <span id="crescimentoHeroi">+18%</span>
+          </div>
+          <div class="heroi__loja"><svg class="icone"><use href="#i-store"/></svg></div>
+          <div class="chip chip--pedidos">
+            <svg class="icone"><use href="#i-cart"/></svg>
+            <span id="pedidosHeroi">47 pedidos</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controle operacional: status de cada canal -->
+      <section class="cartao controle">
+        <div class="controle__cabecalho">
+          <div>
+            <span class="rotulo">Controle operacional</span>
+            <h3>Status por canal de venda</h3>
+            <p class="subtitulo" id="contagemCanais">4 de 4 canais estão ativos agora.</p>
+          </div>
+
+          <!-- Chave "Pausar todos": ligada = tudo pausado -->
+          <label class="pausar">
+            <input type="checkbox" class="chave" id="chavePausar">
+            <span class="chave__visual"></span>
+            <span>
+              <strong>Pausar Todos os Canais</strong>
+              <small id="textoPausar">Operação normal</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="canais">
+          <!-- Cada canal tem um checkbox com a classe "chave-canal" -->
+          <article class="canal">
+            <span class="canal__estado">ON</span>
+            <div class="canal__logo"><svg class="logo-svg"><use href="#l-loja"/></svg></div>
+            <div class="canal__info">
+              <strong>Loja Física</strong>
+              <small>Vendas e sincronização ativas</small>
+            </div>
+            <label class="canal__chave">
+              <input type="checkbox" class="chave chave-canal" checked aria-label="Ativar Loja Física">
+              <span class="chave__visual"></span>
+            </label>
+          </article>
+
+          <article class="canal">
+            <span class="canal__estado">ON</span>
+            <div class="canal__logo"><svg class="logo-svg"><use href="#l-shopee"/></svg></div>
+            <div class="canal__info">
+              <strong>Shopee</strong>
+              <small>Vendas e sincronização ativas</small>
+            </div>
+            <label class="canal__chave">
+              <input type="checkbox" class="chave chave-canal" checked aria-label="Ativar Shopee">
+              <span class="chave__visual"></span>
+            </label>
+          </article>
+
+          <article class="canal">
+            <span class="canal__estado">ON</span>
+            <div class="canal__logo"><svg class="logo-svg"><use href="#l-mercado"/></svg></div>
+            <div class="canal__info">
+              <strong>Mercado Livre</strong>
+              <small>Vendas e sincronização ativas</small>
+            </div>
+            <label class="canal__chave">
+              <input type="checkbox" class="chave chave-canal" checked aria-label="Ativar Mercado Livre">
+              <span class="chave__visual"></span>
+            </label>
+          </article>
+
+          <article class="canal">
+            <span class="canal__estado">ON</span>
+            <div class="canal__logo"><svg class="logo-svg"><use href="#l-amazon"/></svg></div>
+            <div class="canal__info">
+              <strong>Amazon</strong>
+              <small>Vendas e sincronização ativas</small>
+            </div>
+            <label class="canal__chave">
+              <input type="checkbox" class="chave chave-canal" checked aria-label="Ativar Amazon">
+              <span class="chave__visual"></span>
+            </label>
+          </article>
+        </div>
+      </section>
+
+      <!-- Atalhos: cada cartão é um link para a futura página -->
+      <section class="atalhos-secao">
+        <h3>O que você quer fazer?</h3>
+        <p class="subtitulo">Atalhos para as tarefas mais importantes.</p>
+
+        <div class="atalhos">
+          <a href="estoque.html" class="atalho">
+            <span class="atalho__icone cor-roxo"><svg class="icone"><use href="#i-box"/></svg></span>
+            <span class="atalho__texto"><strong>Acessar Estoque</strong><small>Veja e ajuste quantidades</small></span>
+            <svg class="icone atalho__seta"><use href="#i-chevron"/></svg>
+          </a>
+          <a href="cadastro.html" class="atalho">
+            <span class="atalho__icone cor-laranja"><svg class="icone"><use href="#i-plus"/></svg></span>
+            <span class="atalho__texto"><strong>Cadastrar Produtos</strong><small>Adicione uma nova peça</small></span>
+            <svg class="icone atalho__seta"><use href="#i-chevron"/></svg>
+          </a>
+          <a href="relatorios.html" class="atalho">
+            <span class="atalho__icone cor-azul"><svg class="icone"><use href="#i-chart"/></svg></span>
+            <span class="atalho__texto"><strong>Relatório Semanal</strong><small>Acompanhe suas vendas</small></span>
+            <svg class="icone atalho__seta"><use href="#i-chevron"/></svg>
+          </a>
+          <a href="ecommerce.html" class="atalho">
+            <span class="atalho__icone cor-verde"><svg class="icone"><use href="#i-store"/></svg></span>
+            <span class="atalho__texto"><strong>Resumo E-commerce</strong><small>Confira todos os canais</small></span>
+            <svg class="icone atalho__seta"><use href="#i-chevron"/></svg>
+          </a>
+          <a href="pdv.html" class="atalho">
+            <span class="atalho__icone cor-laranja"><svg class="icone"><use href="#i-cart"/></svg></span>
+            <span class="atalho__texto"><strong>Registrar Venda Física</strong><small>Venda no balcão e dê baixa</small></span>
+            <svg class="icone atalho__seta"><use href="#i-chevron"/></svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- Parte de baixo: prazos e vendas da semana -->
+      <section class="duas-colunas">
+
+        <!-- Prazos próximos (a lista é preenchida pelo JavaScript) -->
+        <div class="cartao prazos">
+          <div class="prazos__cabecalho">
+            <div>
+              <h3>Prazos Próximos</h3>
+              <p class="subtitulo">Não deixe nada passar.</p>
+            </div>
+            <span class="selo-pendencias" id="seloPendencias">3 PENDÊNCIAS</span>
+          </div>
+          <!-- Estes três itens já vêm escritos no HTML; o script.js os refaz a partir dos dados -->
+          <ul class="prazos__lista" id="listaPrazos">
+            <li class="prazo">
+              <div class="prazo__data"><strong>18</strong><span>JUN</span></div>
+              <div class="prazo__info"><strong>Pagamento de fornecedor</strong><small>Confecções Bella • R$ 1.240,00</small></div>
+              <span class="badge badge--urgente">Amanhã</span>
+            </li>
+            <li class="prazo">
+              <div class="prazo__data"><strong>20</strong><span>JUN</span></div>
+              <div class="prazo__info"><strong>Envio de pedidos</strong><small>8 pacotes para despachar</small></div>
+              <span class="badge">Em 3 dias</span>
+            </li>
+            <li class="prazo">
+              <div class="prazo__data"><strong>24</strong><span>JUN</span></div>
+              <div class="prazo__info"><strong>Reposição de estoque</strong><small>Coleção Essencial</small></div>
+              <span class="badge">Em 7 dias</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Vendas da semana -->
+        <div class="cartao semana">
+          <div class="semana__cabecalho">
+            <div>
+              <h3>Vendas da Semana</h3>
+              <p class="subtitulo" id="periodoSemana">De 10 a 16 de junho.</p>
+            </div>
+            <span class="semana__alta"><svg class="icone"><use href="#i-trend"/></svg><span id="crescimentoSemana">18%</span></span>
+          </div>
+
+          <div class="faturamento">
+            <span>Faturamento</span>
+            <strong id="faturamento">R$ 8.430,00</strong>
+            <small>Atualizado com as vendas da loja física</small>
+          </div>
+
+          <div class="semana__rodape">
+            <div class="semana__itens">
+              <span class="semana__icone"><svg class="icone"><use href="#i-cart"/></svg></span>
+              <div>
+                <strong id="itensVendidos">63</strong>
+                <small>itens vendidos</small>
+              </div>
+            </div>
+            <div class="mini-logos">
+              <span class="canal__logo mini"><svg class="logo-svg"><use href="#l-shopee"/></svg></span>
+              <span class="canal__logo mini"><svg class="logo-svg"><use href="#l-mercado"/></svg></span>
+              <span class="canal__logo mini"><svg class="logo-svg"><use href="#l-amazon"/></svg></span>
+              <span class="canal__logo mini"><svg class="logo-svg"><use href="#l-loja"/></svg></span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- JavaScript separado por funcionalidade (a ordem importa):
+       tema.js   -> tema claro/escuro (todas as páginas)
+       canais.js -> chaves dos canais de venda (cabeçalho + cartões)
+       inicio.js -> dados e indicadores só desta página -->
+  <script src="js/tema.js"></script>
+  <script src="js/canais.js"></script>
+  <script src="js/inicio.js"></script>
+</body>
+</html>
