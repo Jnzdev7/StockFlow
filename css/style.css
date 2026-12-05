@@ -13,6 +13,7 @@
    8. Prazos e vendas da semana
    9. Telas menores
    10. Página Estoque (tabela, filtros, sincronização)
+   11. Página PDV (venda no balcão, leitura de código, pagamento)
    ========================================================= */
 
 /* ---------- 1. VARIÁVEIS DE COR ----------
@@ -623,4 +624,149 @@ h1, h2, h3 { letter-spacing: -0.04em; }
   .sincronizar, .sync-opcoes { flex-direction: column; align-items: stretch; }
   .botao-salvar, .botao-voltar { align-self: stretch; justify-content: center; }
   .mensagem { right: 16px; left: 16px; bottom: 16px; max-width: none; }
+}
+
+/* ---------- 11. PÁGINA PDV ----------
+   Estilos usados só por pdv.html. Título, botões, campos, mensagem
+   e botão "Voltar" são reaproveitados da seção 10 (Estoque). */
+
+/* Garante que o atributo "hidden" esconda mesmo elementos com display definido */
+[hidden] { display: none !important; }
+
+/* Coluna central (título + cartão) */
+.pdv-coluna { width: 100%; max-width: 1324px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+
+.pdv-card { padding: 43px 40px 38px; }
+
+/* Cabeçalho do cartão */
+.pdv-cabecalho {
+  display: flex; align-items: center; gap: 16px;
+  padding-bottom: 31px; border-bottom: 1px solid var(--borda);
+}
+.pdv-cabecalho__icone {
+  width: 56px; height: 56px; border-radius: 16px; flex-shrink: 0;
+  background: var(--roxo-claro); color: var(--roxo);
+  display: grid; place-items: center;
+}
+[data-theme="escuro"] .pdv-cabecalho__icone { color: #b3a2f0; }
+.pdv-cabecalho__icone .icone { width: 26px; height: 26px; }
+.pdv-cabecalho .titulo-cartao { font-size: 1.6rem; margin-bottom: 10px; }
+.pdv-cabecalho .subtitulo { font-size: 1rem; }
+
+/* Selo verde "PDV Online" */
+.badge-online {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+  height: 42px; padding: 0 17px; border-radius: 999px;
+  background: var(--verde-claro); color: var(--verde);
+  font-size: 1rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap;
+}
+.badge-online::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+[data-theme="escuro"] .badge-online { color: #4fd1a1; }
+
+/* Formulário */
+.pdv-form { padding-top: 33px; }
+.rotulo-campo {
+  display: block; padding: 0; margin-bottom: 14px;
+  font-size: 1.05rem; font-weight: 600; line-height: 24px; letter-spacing: -0.02em;
+}
+.pdv-campos { display: grid; grid-template-columns: 1fr 229px; gap: 23px; }
+
+/* Campos grandes (seletor e quantidade) */
+.campo--cheio { width: 100%; height: 66px; background-color: var(--superficie); font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; }
+
+/* Esconde as setinhas do campo de quantidade (como no Figma) */
+input.campo--cheio[type="number"] { -moz-appearance: textfield; }
+input.campo--cheio::-webkit-outer-spin-button, input.campo--cheio::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Aviso de erro logo abaixo dos campos */
+.aviso-erro { margin-top: 14px; color: #c0392b; font-size: 0.95rem; font-weight: 600; }
+[data-theme="escuro"] .aviso-erro { color: #ff8a80; }
+
+/* Leitura rápida */
+.leitura {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  margin-top: 24px; padding: 19px 20px 19px 24px;
+  background: var(--superficie-suave); border: 1px solid var(--borda); border-radius: 20px;
+}
+.leitura__info { display: flex; align-items: center; gap: 14px; color: var(--roxo); }
+[data-theme="escuro"] .leitura__info { color: #b3a2f0; }
+.leitura__info .icone { width: 29px; height: 29px; }
+.leitura__info strong { display: block; color: var(--texto); font-size: 1.1rem; line-height: 24px; letter-spacing: -0.03em; }
+.leitura__info small { display: block; color: var(--texto-suave); font-size: 0.9rem; line-height: 20px; }
+
+/* Botão roxo claro (Escanear código, Usar código) */
+.botao-suave {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  height: 64px; padding: 0 21px; border: 0; border-radius: 16px;
+  background: var(--roxo-claro); color: var(--roxo);
+  font: inherit; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em;
+  cursor: pointer; transition: filter 0.2s;
+}
+.botao-suave:hover { filter: brightness(0.96); }
+.botao-suave .icone { width: 22px; height: 22px; }
+.botao-suave--pequeno { height: 56px; }
+[data-theme="escuro"] .botao-suave { color: #b3a2f0; }
+
+/* Painel do leitor (câmera ou código digitado) */
+.scanner {
+  margin-top: 14px; padding: 20px;
+  border: 1px dashed var(--roxo); border-radius: 20px; background: var(--superficie);
+}
+.scanner__video { display: block; width: 100%; max-height: 280px; margin-bottom: 14px; border-radius: 14px; background: #000; object-fit: cover; }
+.scanner__status { margin-bottom: 14px; color: var(--texto-suave); font-size: 0.95rem; line-height: 1.5; }
+.scanner__manual { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.scanner__manual .campo { flex: 1; min-width: 220px; }
+.botao-texto {
+  border: 0; background: none; padding: 8px 12px; cursor: pointer;
+  color: var(--texto-suave); font: inherit; font-weight: 600;
+}
+.botao-texto:hover { color: var(--roxo); }
+
+/* Método de pagamento */
+.pdv-pagamento { margin-top: 34px; padding: 0; border: 0; min-width: 0; }
+.pagamentos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+.pagamento-opcao {
+  position: relative; display: flex; align-items: center; gap: 14px;
+  height: 89px; padding: 0 18px;
+  background: var(--superficie); border: 1px solid var(--borda); border-radius: 18px;
+  cursor: pointer; transition: border-color 0.2s, background 0.2s;
+}
+.pagamento-opcao input { position: absolute; opacity: 0; pointer-events: none; } /* esconde o rádio real */
+/* Bolinha desenhada pelo CSS */
+.pagamento-opcao .radio {
+  position: relative; width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid var(--cinza-chave); transition: border-color 0.2s;
+}
+.pagamento-opcao input:checked + .radio { border-color: var(--roxo); }
+.pagamento-opcao input:checked + .radio::after {  /* miolo roxo */
+  content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--roxo);
+}
+.pagamento-opcao:has(input:checked) { border-color: var(--roxo); background: var(--superficie-suave); }
+.pagamento-opcao:has(input:focus-visible) { outline: 3px solid var(--roxo-claro); outline-offset: 2px; }
+.pagamento-texto strong { display: block; font-size: 1rem; font-weight: 600; line-height: 24px; letter-spacing: -0.02em; }
+.pagamento-texto small { display: block; color: var(--texto-suave); font-size: 0.9rem; line-height: 20px; }
+
+/* Rodapé do cartão */
+.pdv-rodape {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+  margin-top: 32px; padding-top: 29px; border-top: 1px solid var(--borda);
+}
+.aviso-ok { display: flex; align-items: center; gap: 10px; color: var(--verde); font-size: 0.95rem; font-weight: 600; letter-spacing: -0.02em; }
+.aviso-ok .icone { width: 18px; height: 18px; }
+[data-theme="escuro"] .aviso-ok { color: #4fd1a1; }
+
+/* Botão confirmar: desligado quando a venda é inválida, verde logo após vender */
+.botao-primario:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; transform: none; filter: none; }
+.botao-primario.sucesso { background: var(--verde); }
+
+/* Telas menores */
+@media (max-width: 900px) {
+  .pdv-campos, .pagamentos { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .pdv-card { padding: 28px 20px; }
+  .pdv-cabecalho { flex-wrap: wrap; }
+  .badge-online { margin-left: 0; }
+  .pdv-rodape { flex-direction: column; align-items: stretch; }
+  .botao-suave { width: 100%; }
 }

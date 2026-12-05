@@ -2,35 +2,33 @@
    StockFlow · js/estoque.js
    Funcionalidades EXCLUSIVAS da página Estoque (estoque.html).
    O tema e as chaves de canais ficam em tema.js e canais.js.
+   Os PRODUTOS vêm de js/dados.js (compartilhados com o PDV).
 
    O que este arquivo faz:
-   1. Guarda os produtos fictícios
+   1. Carrega os produtos salvos
    2. Desenha a tabela na tela
    3. Pesquisa e filtro por situação do estoque
    4. Altera a quantidade (e a situação muda sozinha)
    5. Salva as alterações e mostra uma mensagem
+   6. Atualiza a tabela quando o PDV vende algo
    ========================================================= */
 
-/* ---------- 1. DADOS FICTÍCIOS ---------- */
+/* ---------- 1. DADOS ---------- */
 
 // Abaixo desta quantidade o produto é considerado "Estoque baixo"
 const LIMITE_ESTOQUE_BAIXO = 10;
 
-// Total fictício mostrado no topo da lista (só 5 produtos aparecem aqui)
-const TOTAL_CADASTRADOS = 63;
+/* "produtos" é a lista mostrada na tela. Cada produto ganha um campo
+   extra só aqui, "quantidadeSalva": o último valor confirmado no botão
+   "Salvar Alterações". Se quantidade for diferente de quantidadeSalva,
+   o produto tem uma alteração ainda não salva. */
+let produtos = [];
 
-/* Cada produto tem:
-   - quantidade:       valor mostrado (e editado) na tela
-   - quantidadeSalva:  último valor confirmado pelo botão "Salvar Alterações"
-   - canais:           onde o produto está vinculado
-   - foto:             número do degradê de exemplo (veja .foto--1 ... no CSS) */
-const produtos = [
-  { id: 1, nome: "Saia Plissada Luna",       categoria: "Saias",     quantidade: 22, quantidadeSalva: 22, canais: ["loja", "shopee", "mercado"],             foto: 1 },
-  { id: 2, nome: "Vestido Midi Aurora",      categoria: "Vestidos",  quantidade: 18, quantidadeSalva: 18, canais: ["loja", "shopee", "mercado", "amazon"],   foto: 2 },
-  { id: 3, nome: "Calça Pantalona Serena",   categoria: "Calças",    quantidade: 12, quantidadeSalva: 12, canais: ["loja", "shopee", "amazon"],              foto: 3 },
-  { id: 4, nome: "Blusa Linho Natural",      categoria: "Blusas",    quantidade: 7,  quantidadeSalva: 7,  canais: ["loja", "shopee", "mercado"],             foto: 4 },
-  { id: 5, nome: "Conjunto Alfaiataria Liz", categoria: "Conjuntos", quantidade: 4,  quantidadeSalva: 4,  canais: ["loja", "mercado", "amazon"],             foto: 5 }
-];
+function carregarDaMemoria() {
+  produtos = carregarProdutos().map(function (produto) {
+    return Object.assign({}, produto, { quantidadeSalva: produto.quantidade });
+  });
+}
 
 // Logotipo de cada canal (os desenhos estão no sprite SVG do estoque.html)
 const logosCanais = {
@@ -45,7 +43,6 @@ const listaProdutos = document.getElementById("listaProdutos");
 const campoBusca = document.getElementById("campoBusca");
 const filtroSituacao = document.getElementById("filtroSituacao");
 const botaoSalvar = document.getElementById("botaoSalvar");
-const mensagem = document.getElementById("mensagem");
 
 /* ---------- 2. DESENHAR A TABELA ---------- */
 
@@ -64,6 +61,13 @@ function textoUnidades(quantidade) {
   return quantidade === 1 ? "unidade" : "unidades";
 }
 
+// "1 produto cadastrado" / "5 produtos cadastrados"
+function atualizarTotal() {
+  const total = produtos.length;
+  document.getElementById("totalProdutos").textContent =
+    total + (total === 1 ? " produto cadastrado" : " produtos cadastrados");
+}
+
 // Monta o HTML de uma linha da tabela
 function criarLinha(produto) {
   const situacao = calcularSituacao(produto.quantidade);
@@ -76,8 +80,14 @@ function criarLinha(produto) {
              '<svg class="logo-svg"><use href="' + info.simbolo + '"/></svg></span>';
   });
 
+  // Foto: se o produto tiver "imagem", mostra a imagem. Senão, mostra
+  // o quadrado colorido de exemplo (espaço reservado para a foto futura).
+  const foto = produto.imagem
+    ? '<img class="foto" src="' + produto.imagem + '" alt="Foto de ' + produto.nome + '">'
+    : '<div class="foto foto--' + produto.foto + '" role="img" aria-label="Espaço para a foto de ' + produto.nome + '"></div>';
+
   return '<tr data-id="' + produto.id + '">' +
-    '<td><div class="foto foto--' + produto.foto + '" role="img" aria-label="Foto de ' + produto.nome + '"></div></td>' +
+    '<td>' + foto + '</td>' +
     '<td class="col-produto">' + produto.nome + '</td>' +
     '<td>' + produto.categoria + '</td>' +
     '<td><div class="qtd">' +
@@ -89,24 +99,20 @@ function criarLinha(produto) {
   '</tr>';
 }
 
-// Tira acentos e maiúsculas para a busca ("calca" encontra "Calça")
-function normalizar(texto) {
-  return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-}
-
 // Desenha só os produtos que passam na busca E no filtro de situação
 function mostrarProdutos() {
-  const busca = normalizar(campoBusca.value.trim());
-  const filtro = filtroSituacao.value; // "todos", "bom" ou "baixo"
+  const busca = normalizarTexto(campoBusca.value);  // normalizarTexto vem do dados.js
+  const filtro = filtroSituacao.value;              // "todos", "bom" ou "baixo"
 
   const visiveis = produtos.filter(function (produto) {
-    const combinaNome = normalizar(produto.nome).includes(busca);
+    const combinaNome = normalizarTexto(produto.nome).includes(busca);
     const combinaSituacao = (filtro === "todos") || (calcularSituacao(produto.quantidade) === filtro);
     return combinaNome && combinaSituacao;
   });
 
   if (visiveis.length === 0) {
-    listaProdutos.innerHTML = '<tr><td class="vazio" colspan="6">Nenhum produto encontrado.</td></tr>';
+    const vazio = produtos.length === 0 ? "Nenhum produto cadastrado ainda." : "Nenhum produto encontrado.";
+    listaProdutos.innerHTML = '<tr><td class="vazio" colspan="6">' + vazio + '</td></tr>';
     return;
   }
 
@@ -121,13 +127,19 @@ filtroSituacao.addEventListener("change", mostrarProdutos);   // ao escolher out
    Um único "ouvinte" na tabela inteira (delegação de eventos):
    assim não precisamos criar um evento para cada campo. */
 
+// Acha o produto da linha onde aconteceu o evento
+function produtoDaLinha(elemento) {
+  const id = Number(elemento.closest("tr").dataset.id);
+  return produtos.find(function (p) { return p.id === id; });
+}
+
 // Enquanto digita: atualiza o produto e a etiqueta de situação daquela linha.
 // A linha NÃO é redesenhada, para o campo não perder o foco.
 listaProdutos.addEventListener("input", function (evento) {
   if (!evento.target.classList.contains("campo-qtd")) return;
 
   const linha = evento.target.closest("tr");
-  const produto = produtos.find(function (p) { return p.id === Number(linha.dataset.id); });
+  const produto = produtoDaLinha(evento.target);
 
   // Campo vazio ou negativo vira 0
   const quantidade = Math.max(0, parseInt(evento.target.value, 10) || 0);
@@ -144,24 +156,10 @@ listaProdutos.addEventListener("input", function (evento) {
 // Ao sair do campo: arruma o valor mostrado (ex.: "" vira 0, "-3" vira 0)
 listaProdutos.addEventListener("change", function (evento) {
   if (!evento.target.classList.contains("campo-qtd")) return;
-  const produto = produtos.find(function (p) {
-    return p.id === Number(evento.target.closest("tr").dataset.id);
-  });
-  evento.target.value = produto.quantidade;
+  evento.target.value = produtoDaLinha(evento.target).quantidade;
 });
 
 /* ---------- 5. SALVAR ALTERAÇÕES ---------- */
-
-// Mostra a mensagem por alguns segundos
-let temporizadorMensagem;
-function mostrarMensagem(texto, tipo) {
-  mensagem.textContent = texto;
-  mensagem.className = "mensagem visivel" + (tipo === "aviso" ? " aviso" : "");
-  clearTimeout(temporizadorMensagem);
-  temporizadorMensagem = setTimeout(function () {
-    mensagem.classList.remove("visivel");
-  }, 4000);
-}
 
 // Junta nomes em uma frase: "Shopee, Mercado Livre e Amazon"
 function listaEmTexto(nomes) {
@@ -178,11 +176,20 @@ botaoSalvar.addEventListener("click", function () {
     return;
   }
 
+  // Grava no localStorage (assim o PDV e o resto do sistema enxergam o novo estoque)
+  const gravou = definirQuantidades(alterados.map(function (p) {
+    return { id: p.id, quantidade: p.quantidade };
+  }));
+  if (!gravou) {
+    mostrarMensagem("Não foi possível salvar neste navegador.", "aviso");
+    return;
+  }
+
   // Quais canais estão marcados em "Sincronizar alterações"?
   const marcados = document.querySelectorAll(".sync-opcao input:checked");
   const canais = Array.from(marcados).map(function (caixa) { return caixa.value; });
 
-  // "Confirma" as quantidades e redesenha a tabela com os dados atualizados
+  // Confirma as quantidades e redesenha a tabela com os dados atualizados
   alterados.forEach(function (p) { p.quantidadeSalva = p.quantidade; });
   mostrarProdutos();
 
@@ -196,6 +203,37 @@ botaoSalvar.addEventListener("click", function () {
   mostrarMensagem(texto);
 });
 
+/* ---------- 6. ACOMPANHAR VENDAS FEITAS NO PDV ----------
+   Quando o PDV dá baixa, o localStorage muda. Esta função relê os
+   dados e atualiza a tabela. Se o usuário estiver no meio de uma
+   edição ainda não salva, essa edição é mantida. */
+function sincronizarComArmazenamento() {
+  const guardados = carregarProdutos();
+
+  produtos = guardados.map(function (guardado) {
+    const local = produtos.find(function (p) { return p.id === guardado.id; });
+    const emEdicao = local && local.quantidade !== local.quantidadeSalva;
+    return Object.assign({}, guardado, {
+      quantidade: emEdicao ? local.quantidade : guardado.quantidade,
+      quantidadeSalva: guardado.quantidade
+    });
+  });
+
+  atualizarTotal();
+  mostrarProdutos();
+}
+
+// Outra aba do navegador mexeu nos produtos
+window.addEventListener("storage", function (evento) {
+  if (evento.key === CHAVE_PRODUTOS) sincronizarComArmazenamento();
+});
+
+// O usuário voltou para esta página pelo botão "Voltar" do navegador
+window.addEventListener("pageshow", function (evento) {
+  if (evento.persisted) sincronizarComArmazenamento();
+});
+
 /* ---------- INÍCIO ---------- */
-document.getElementById("totalProdutos").textContent = TOTAL_CADASTRADOS + " produtos cadastrados";
+carregarDaMemoria();
+atualizarTotal();
 mostrarProdutos();
