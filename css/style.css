@@ -121,11 +121,12 @@ h1, h2, h3 { letter-spacing: -0.04em; }
 }
 
 .menu__logo {
-  width: 64px; height: 64px; border-radius: 20px; flex-shrink: 0;
-  background: var(--roxo); color: #fff;
-  display: grid; place-items: center;
-  font-weight: 800; font-size: 1.35rem; letter-spacing: -0.04em;
-  box-shadow: 0 8px 18px rgba(107, 84, 176, 0.45);
+  display: block; width: 99px; flex-shrink: 0;
+  line-height: 0;
+}
+.menu__logo img {
+  display: block; width: 100%; height: auto;
+  border-radius: 10px;
 }
 
 .menu__nav {
