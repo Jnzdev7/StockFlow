@@ -20,19 +20,28 @@
 const CHAVE_PRODUTOS = "stockflow-produtos";
 const CHAVE_VENDAS = "stockflow-vendas";
 
+// Canais onde uma venda pode acontecer (o PDV registra sempre "loja")
+const CANAIS_VENDA = ["loja", "shopee", "mercado", "amazon"];
+const NOMES_CANAIS = { loja: "Loja Física", shopee: "Shopee", mercado: "Mercado Livre", amazon: "Amazon" };
+
 /* Produtos de exemplo: só são usados na PRIMEIRA vez que o sistema
    abre (quando ainda não existe nada salvo). Depois disso, o que
    vale é o que está no localStorage.
    - quantidade: estoque disponível
    - canais:     onde o produto está vinculado
    - codigo:     código de barras (usado pelo botão "Escanear código")
-   - imagem:     endereço da foto (null = ainda sem foto)         */
+   - preco:      preço de venda em reais (null = ainda NÃO cadastrado)
+   - custo:      custo do produto em reais (null = ainda NÃO cadastrado)
+   - imagem:     endereço da foto (null = ainda sem foto)
+   Preço e custo ficam vazios de propósito: os relatórios nunca
+   inventam valores. Produtos salvos antes desta versão, sem esses
+   campos, são tratados como "não cadastrado".                      */
 const PRODUTOS_INICIAIS = [
-  { id: 1, nome: "Saia Plissada Luna",       categoria: "Saias",     quantidade: 22, canais: ["loja", "shopee", "mercado"],           codigo: "7891000100011", imagem: null, foto: 1 },
-  { id: 2, nome: "Vestido Midi Aurora",      categoria: "Vestidos",  quantidade: 18, canais: ["loja", "shopee", "mercado", "amazon"], codigo: "7891000100028", imagem: null, foto: 2 },
-  { id: 3, nome: "Calça Pantalona Serena",   categoria: "Calças",    quantidade: 12, canais: ["loja", "shopee", "amazon"],            codigo: "7891000100035", imagem: null, foto: 3 },
-  { id: 4, nome: "Blusa Linho Natural",      categoria: "Blusas",    quantidade: 7,  canais: ["loja", "shopee", "mercado"],           codigo: "7891000100042", imagem: null, foto: 4 },
-  { id: 5, nome: "Conjunto Alfaiataria Liz", categoria: "Conjuntos", quantidade: 4,  canais: ["loja", "mercado", "amazon"],           codigo: "7891000100059", imagem: null, foto: 5 }
+  { id: 1, nome: "Saia Plissada Luna",       categoria: "Saias",     quantidade: 22, canais: ["loja", "shopee", "mercado"],           codigo: "7891000100011", preco: null, custo: null, imagem: null, foto: 1 },
+  { id: 2, nome: "Vestido Midi Aurora",      categoria: "Vestidos",  quantidade: 18, canais: ["loja", "shopee", "mercado", "amazon"], codigo: "7891000100028", preco: null, custo: null, imagem: null, foto: 2 },
+  { id: 3, nome: "Calça Pantalona Serena",   categoria: "Calças",    quantidade: 12, canais: ["loja", "shopee", "amazon"],            codigo: "7891000100035", preco: null, custo: null, imagem: null, foto: 3 },
+  { id: 4, nome: "Blusa Linho Natural",      categoria: "Blusas",    quantidade: 7,  canais: ["loja", "shopee", "mercado"],           codigo: "7891000100042", preco: null, custo: null, imagem: null, foto: 4 },
+  { id: 5, nome: "Conjunto Alfaiataria Liz", categoria: "Conjuntos", quantidade: 4,  canais: ["loja", "mercado", "amazon"],           codigo: "7891000100059", preco: null, custo: null, imagem: null, foto: 5 }
 ];
 
 /* ---------- 2. LER E GRAVAR NO LOCALSTORAGE ---------- */
@@ -107,6 +116,13 @@ function adicionarProduto(novo) {
     return { ok: false, erro: "Já existe um produto com este código de barras." };
   }
 
+  // Preço e custo são opcionais: vazio = ainda não cadastrado
+  const preco = lerValorOpcional(novo.preco);
+  const custo = lerValorOpcional(novo.custo);
+  if (!preco.ok || !custo.ok) {
+    return { ok: false, erro: "Preço e custo devem ser números de 0 em diante." };
+  }
+
   // O id novo é sempre o maior id existente + 1
   const proximoId = lista.reduce(function (maior, p) { return Math.max(maior, p.id); }, 0) + 1;
   const produto = {
@@ -116,6 +132,8 @@ function adicionarProduto(novo) {
     quantidade: novo.quantidade || 0,
     canais: novo.canais || ["loja"],
     codigo: novo.codigo || "",
+    preco: preco.valor,
+    custo: custo.valor,
     imagem: novo.imagem || null,
     foto: 0
   };
@@ -141,6 +159,49 @@ function definirQuantidades(alteracoes) {
   return salvarProdutos(lista);
 }
 
+/* ---------- 3.1 PREÇO E CUSTO ---------- */
+
+// true quando o valor é um número de verdade (null/undefined = não cadastrado)
+function temValor(valor) {
+  return typeof valor === "number" && isFinite(valor);
+}
+
+/* Converte o que veio de um formulário: vazio vira null (não cadastrado);
+   número válido (0 ou mais) é aceito; qualquer outra coisa é inválida. */
+function lerValorOpcional(valor) {
+  if (valor === undefined || valor === null || String(valor).trim() === "") {
+    return { ok: true, valor: null };
+  }
+  const numero = Number(String(valor).replace(",", "."));
+  if (!isFinite(numero) || numero < 0) {
+    return { ok: false };
+  }
+  return { ok: true, valor: numero };
+}
+
+/* Define o preço de venda e o custo de um produto já cadastrado.
+   SERÁ USADA PELA PÁGINA cadastro.html. Vazio = "não cadastrado".
+   Vendas antigas guardam o preço que valia na hora; só vendas
+   sem preço gravado passam a usar o preço atual do produto. */
+function definirPrecoCusto(id, preco, custo) {
+  const novoPreco = lerValorOpcional(preco);
+  const novoCusto = lerValorOpcional(custo);
+  if (!novoPreco.ok || !novoCusto.ok) {
+    return { ok: false, erro: "Preço e custo devem ser números de 0 em diante." };
+  }
+  const lista = carregarProdutos();
+  const produto = lista.find(function (p) { return p.id === id; });
+  if (!produto) {
+    return { ok: false, erro: "Produto não encontrado." };
+  }
+  produto.preco = novoPreco.valor;
+  produto.custo = novoCusto.valor;
+  if (!salvarProdutos(lista)) {
+    return { ok: false, erro: "Não foi possível salvar neste navegador." };
+  }
+  return { ok: true, produto: produto };
+}
+
 /* ---------- 4. VENDAS ---------- */
 
 // Devolve todas as vendas registradas (os relatórios vão usar isto)
@@ -150,14 +211,23 @@ function carregarVendas() {
 }
 
 /* Registra uma venda da loja física e dá baixa no estoque.
-   Recebe: { produtoId, quantidade, pagamento }
+   Recebe: { produtoId, quantidade, pagamento, canal }
+   "canal" é opcional: se não vier, a venda é da loja física. Quando os
+   marketplaces forem integrados, basta informar "shopee", "mercado"
+   ou "amazon". O preço e o custo do produto NA HORA da venda ficam
+   gravados nela (null quando ainda não cadastrados).
    Devolve: { ok: true, venda, produto } ou { ok: false, erro } */
 function registrarVenda(dadosVenda) {
   const lista = carregarProdutos();
   const produto = lista.find(function (p) { return p.id === dadosVenda.produtoId; });
   const quantidade = dadosVenda.quantidade;
 
+  const canal = dadosVenda.canal || "loja";
+
   // Validações: a regra mais importante é nunca vender mais do que existe
+  if (CANAIS_VENDA.indexOf(canal) === -1) {
+    return { ok: false, erro: "Canal de venda inválido." };
+  }
   if (!produto) {
     return { ok: false, erro: "Produto não encontrado." };
   }
@@ -178,7 +248,9 @@ function registrarVenda(dadosVenda) {
     categoria: produto.categoria,
     quantidade: quantidade,
     pagamento: dadosVenda.pagamento,  // "dinheiro", "pix" ou "cartao"
-    canal: "loja"                     // venda feita no balcão
+    canal: canal,                     // "loja", "shopee", "mercado" ou "amazon"
+    precoUnitario: temValor(produto.preco) ? produto.preco : null,
+    custoUnitario: temValor(produto.custo) ? produto.custo : null
   };
 
   const vendas = carregarVendas();
