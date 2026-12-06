@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="claro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StockFlow · Cadastrar Produto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+      <symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    </defs>
+  </svg>
+
+  <aside class="menu">
+    <div class="menu__logo">LM</div>
+    <nav class="menu__nav">
+      <a href="index.html" class="menu__item"><svg class="icone"><use href="#i-home"/></svg><span>Início</span></a>
+      <a href="estoque.html" class="menu__item"><svg class="icone"><use href="#i-box"/></svg><span>Estoque</span></a>
+      <a href="cadastro.html" class="menu__item ativo" aria-current="page"><svg class="icone"><use href="#i-plus"/></svg><span>Cadastrar</span></a>
+      <a href="pdv.html" class="menu__item"><svg class="icone"><use href="#i-cart"/></svg><span>PDV</span></a>
+      <a href="relatorios.html" class="menu__item"><svg class="icone"><use href="#i-chart"/></svg><span>Relatório</span></a>
+      <a href="ecommerce.html" class="menu__item"><svg class="icone"><use href="#i-store"/></svg><span>E-commerces</span></a>
+    </nav>
+    <div class="menu__ajuda"><p>Precisa de ajuda?</p><a href="#">Fale com o suporte</a></div>
+  </aside>
+
+  <div class="principal">
+    <header class="topo">
+      <div><span class="rotulo">Painel de gestão</span><h1>Olá, Liz!</h1></div>
+      <div class="topo__direita">
+        <div class="loja">
+          <div class="loja__avatar">LIZ</div>
+          <div><strong>Liz Moda Feminina</strong><span class="loja__data"><svg class="icone"><use href="#i-calendar"/></svg> Hoje</span></div>
+        </div>
+        <button class="botao-tema" id="botaoTema" type="button"><svg class="icone" id="iconeTema"><use href="#i-moon"/></svg><span id="textoTema">Escuro</span></button>
+        <label class="pilula-canais">
+          <input type="checkbox" class="chave" id="chaveTodos" checked>
+          <span class="chave__visual"></span>
+          <span id="textoPilula">Todos os Canais Ativos</span>
+        </label>
+      </div>
+    </header>
+
+    <main class="conteudo">
+      <div class="pagina-topo">
+        <div>
+          <span class="rotulo">Gestão da loja</span>
+          <h2 class="pagina-titulo">Cadastrar Produto</h2>
+          <p class="pagina-descricao">Adicione um novo produto ao estoque da loja.</p>
+        </div>
+        <a class="botao-voltar" href="estoque.html">Ver estoque</a>
+      </div>
+
+      <form class="cartao cadastro-form" id="formCadastro">
+        <div class="cadastro-grid">
+          <label>Nome do produto *<input type="text" id="nomeProduto" required maxlength="100"></label>
+          <label>Categoria<input type="text" id="categoriaProduto" maxlength="60" placeholder="Ex.: Vestidos"></label>
+          <label>Código de barras<input type="text" id="codigoProduto" maxlength="30"></label>
+          <label>Quantidade inicial<input type="number" id="quantidadeProduto" min="0" max="9999" value="0"></label>
+          <label>Preço de venda<input type="number" id="precoProduto" min="0" step="0.01" placeholder="0,00"></label>
+          <label>Custo<input type="number" id="custoProduto" min="0" step="0.01" placeholder="0,00"></label>
+        </div>
+
+        <fieldset class="cadastro-canais">
+          <legend>Canais de venda</legend>
+          <label><input type="checkbox" name="canais" value="loja" checked> Loja Física</label>
+          <label><input type="checkbox" name="canais" value="shopee"> Shopee</label>
+          <label><input type="checkbox" name="canais" value="mercado"> Mercado Livre</label>
+          <label><input type="checkbox" name="canais" value="amazon"> Amazon</label>
+        </fieldset>
+
+        <div class="cadastro-acoes">
+          <p class="mensagem-cadastro" id="mensagemCadastro" role="status"></p>
+          <button type="reset" class="botao-secundario">Limpar</button>
+          <button type="submit" class="botao-primario">Cadastrar produto</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="../js/tema.js"></script>
+  <script src="../js/dados.js"></script>
+  <script src="../js/canais.js"></script>
+  <script src="../js/cadastro.js"></script>
+</body>
+</html>

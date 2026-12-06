@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<!-- StockFlow · Página PDV (pdv.html)
+<!-- StockFlow · Página Estoque (estoque.html)
      Arquitetura: um HTML por página + css/style.css + js/ (um arquivo por funcionalidade). -->
 <html lang="pt-BR" data-theme="claro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>StockFlow · PDV</title>
+  <title>StockFlow · Estoque</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <!-- CSS compartilhado por todas as páginas do StockFlow -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
@@ -30,8 +30,6 @@
       <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
       <symbol id="i-trend" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
       <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-
-      <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></symbol>
 
       <!-- ===== LOGOTIPOS DOS CANAIS (desenhados em SVG, 54x54) ===== -->
       <!-- Loja Física: tile lilás com ícone de loja -->
@@ -55,7 +53,7 @@
       <!-- Mercado Livre: logo oficial do canal -->
       <symbol id="l-mercado" viewBox="0 0 54 54">
         <rect width="54" height="54" rx="14" fill="#fff" style="stroke:var(--borda)"/>
-        <image href="img/mercado-livre.png" x="5" y="5" width="44" height="44"/>
+        <image href="../img/mercado-livre.png" x="5" y="5" width="44" height="44"/>
       </symbol>
       <!-- Amazon: letra "a" preta com o sorriso laranja -->
       <symbol id="l-amazon" viewBox="0 0 54 54">
@@ -80,13 +78,13 @@
       <a href="index.html" class="menu__item">
         <svg class="icone"><use href="#i-home"/></svg><span>Início</span>
       </a>
-      <a href="estoque.html" class="menu__item">
+      <a href="estoque.html" class="menu__item ativo" aria-current="page">
         <svg class="icone"><use href="#i-box"/></svg><span>Estoque</span>
       </a>
       <a href="cadastro.html" class="menu__item">
         <svg class="icone"><use href="#i-plus"/></svg><span>Cadastrar</span>
       </a>
-      <a href="pdv.html" class="menu__item ativo" aria-current="page">
+      <a href="pdv.html" class="menu__item">
         <svg class="icone"><use href="#i-cart"/></svg><span>PDV</span>
       </a>
       <a href="relatorios.html" class="menu__item">
@@ -141,125 +139,121 @@
 
     <main class="conteudo conteudo--estoque">
 
-      <!-- Coluna central: título + cartão da venda -->
-      <div class="pdv-coluna">
-
+      <!-- Título da página, botão de venda e canais -->
+      <section class="pagina-topo">
         <div>
           <span class="rotulo">Gestão da loja</span>
-          <h2 class="pagina-titulo">Registrar Venda – Loja Física</h2>
-          <p class="pagina-descricao">Registre a venda do balcão e atualize todos os estoques automaticamente.</p>
+          <h2 class="pagina-titulo">Produtos em Estoque</h2>
+          <p class="pagina-descricao">Acompanhe e atualize a quantidade de cada produto.</p>
         </div>
 
-        <section class="cartao pdv-card" aria-labelledby="tituloVenda">
+        <div class="pagina-acoes">
+          <!-- Leva para a futura página do PDV -->
+          <a class="botao-primario" href="pdv.html">
+            <svg class="icone"><use href="#i-cart"/></svg>
+            Registrar Venda – Loja Física
+          </a>
 
-          <!-- Cabeçalho do cartão -->
-          <header class="pdv-cabecalho">
-            <span class="pdv-cabecalho__icone"><svg class="icone"><use href="#i-store"/></svg></span>
-            <div>
-              <h3 class="titulo-cartao" id="tituloVenda">Nova venda no balcão</h3>
-              <p class="subtitulo">A baixa será refletida imediatamente no estoque e no relatório diário.</p>
-            </div>
-            <span class="badge-online">PDV Online</span>
-          </header>
+          <!-- Identificação dos canais -->
+          <div class="etiquetas-canais">
+            <span class="etiqueta-canal"><svg class="logo-svg"><use href="#l-shopee"/></svg>Shopee</span>
+            <span class="etiqueta-canal"><svg class="logo-svg"><use href="#l-mercado"/></svg>Mercado Livre</span>
+            <span class="etiqueta-canal"><svg class="logo-svg"><use href="#l-amazon"/></svg>Amazon</span>
+          </div>
+        </div>
+      </section>
 
-          <div class="pdv-form">
-
-            <!-- Produto e quantidade (as opções do seletor são criadas pelo js/pdv.js) -->
-            <div class="pdv-campos">
-              <div>
-                <label class="rotulo-campo" for="selectProduto">Selecione o produto</label>
-                <select id="selectProduto" class="campo campo--select campo--cheio"></select>
-              </div>
-              <div>
-                <label class="rotulo-campo" for="campoQtd">Quantidade</label>
-                <input id="campoQtd" class="campo campo--cheio" type="number" min="1" step="1" value="1" inputmode="numeric">
-              </div>
-            </div>
-
-            <!-- Aviso de erro (ex.: quantidade maior que o estoque) -->
-            <p class="aviso-erro" id="avisoVenda" role="alert" hidden></p>
-
-            <!-- Leitura rápida por código de barras -->
-            <div class="leitura">
-              <div class="leitura__info">
-                <svg class="icone"><use href="#i-scan"/></svg>
-                <div>
-                  <strong>Leitura rápida</strong>
-                  <small>Use o código de barras da etiqueta</small>
-                </div>
-              </div>
-              <button type="button" class="botao-suave" id="botaoEscanear">
-                <svg class="icone"><use href="#i-scan"/></svg>
-                Escanear código
-              </button>
-            </div>
-
-            <!-- Painel que abre ao clicar em "Escanear código" -->
-            <div class="scanner" id="painelScanner" hidden>
-              <video class="scanner__video" id="videoScanner" muted playsinline hidden></video>
-              <p class="scanner__status" id="statusScanner"></p>
-              <form class="scanner__manual" id="formCodigo">
-                <input class="campo" id="campoCodigo" type="text" inputmode="numeric" autocomplete="off"
-                       placeholder="Digite o código de barras" aria-label="Código de barras">
-                <button type="submit" class="botao-suave botao-suave--pequeno">Usar código</button>
-                <button type="button" class="botao-texto" id="botaoFecharScanner">Fechar</button>
-              </form>
-            </div>
-
-            <!-- Forma de pagamento -->
-            <fieldset class="pdv-pagamento">
-              <legend class="rotulo-campo">Método de pagamento</legend>
-              <div class="pagamentos">
-                <label class="pagamento-opcao">
-                  <input type="radio" name="pagamento" value="dinheiro">
-                  <span class="radio"></span>
-                  <span class="pagamento-texto"><strong>Dinheiro</strong><small>Pagamento no caixa</small></span>
-                </label>
-                <label class="pagamento-opcao">
-                  <input type="radio" name="pagamento" value="pix" checked>
-                  <span class="radio"></span>
-                  <span class="pagamento-texto"><strong>Pix</strong><small>Confirmação imediata</small></span>
-                </label>
-                <label class="pagamento-opcao">
-                  <input type="radio" name="pagamento" value="cartao">
-                  <span class="radio"></span>
-                  <span class="pagamento-texto"><strong>Cartão</strong><small>Crédito ou débito</small></span>
-                </label>
-              </div>
-            </fieldset>
+      <!-- Lista de produtos (as linhas da tabela são criadas pelo js/estoque.js) -->
+      <section class="cartao tabela-card">
+        <div class="tabela-topo">
+          <div>
+            <h3 class="titulo-cartao">Lista de produtos</h3>
+            <p class="subtitulo" id="totalProdutos">63 produtos cadastrados</p>
           </div>
 
-          <!-- Rodapé do cartão -->
-          <footer class="pdv-rodape">
-            <p class="aviso-ok">
-              <svg class="icone"><path d="M20 6 9 17l-5-5"/></svg>
-              Estoque e relatório serão atualizados juntos
-            </p>
-            <button type="button" class="botao-primario" id="botaoConfirmar">
-              <svg class="icone"><use href="#i-cart"/></svg>
-              Confirmar Venda e Dar Baixa
-            </button>
-          </footer>
-        </section>
-      </div>
+          <div class="tabela-filtros">
+            <!-- Pesquisa pelo nome do produto -->
+            <input type="search" id="campoBusca" class="campo" placeholder="Buscar produto..." aria-label="Buscar produto pelo nome">
+            <!-- Filtro pela situação do estoque -->
+            <select id="filtroSituacao" class="campo campo--select" aria-label="Filtrar por situação do estoque">
+              <option value="todos">Por Status de Estoque (Padrão)</option>
+              <option value="bom">Bom estoque</option>
+              <option value="baixo">Estoque baixo</option>
+            </select>
+          </div>
+        </div>
 
-      <!-- Volta para o estoque -->
-      <a class="botao-voltar" href="estoque.html">
+        <!-- A rolagem horizontal só aparece em telas pequenas -->
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <colgroup>
+              <col style="width:16.3%"><col style="width:19.6%"><col style="width:11.1%">
+              <col style="width:21%"><col style="width:17.6%"><col style="width:14.4%">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Foto do produto</th>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Quantidade em estoque</th>
+                <th>Canais vinculados</th>
+                <th>Situação</th>
+              </tr>
+            </thead>
+            <tbody id="listaProdutos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Onde o novo estoque será atualizado -->
+      <section class="cartao sincronizar">
+        <div>
+          <h3 class="titulo-cartao">Sincronizar alterações</h3>
+          <p class="subtitulo">Escolha onde o novo estoque será atualizado.</p>
+        </div>
+
+        <div class="sync-opcoes">
+          <!-- O value é usado pelo JavaScript para saber qual canal foi marcado -->
+          <label class="sync-opcao">
+            <input type="checkbox" value="Shopee" checked>
+            <span class="caixa"></span>
+            <span>Sincronizar com <strong>Shopee</strong></span>
+          </label>
+          <label class="sync-opcao">
+            <input type="checkbox" value="Mercado Livre" checked>
+            <span class="caixa"></span>
+            <span>Sincronizar com <strong>Mercado Livre</strong></span>
+          </label>
+          <label class="sync-opcao">
+            <input type="checkbox" value="Amazon" checked>
+            <span class="caixa"></span>
+            <span>Sincronizar com <strong>Amazon</strong></span>
+          </label>
+        </div>
+      </section>
+
+      <button type="button" class="botao-primario botao-salvar" id="botaoSalvar">
+        <svg class="icone"><path d="M20 6 9 17l-5-5"/></svg>
+        Salvar Alterações
+      </button>
+
+      <!-- Volta para a página inicial -->
+      <a class="botao-voltar" href="index.html">
         <svg class="icone"><path d="m15 18-6-6 6-6"/></svg>
-        Voltar para estoque
+        Voltar para menu
       </a>
     </main>
   </div>
 
-  <!-- Mensagem de confirmação (aparece depois de registrar a venda) -->
+  <!-- Mensagem de confirmação (aparece depois de salvar) -->
   <div class="mensagem" id="mensagem" role="status" aria-live="polite"></div>
 
-  <!-- tema.js e canais.js são os mesmos das outras páginas.
-       dados.js guarda os produtos e vendas (compartilhado com o Estoque).
-       pdv.js é só desta página. -->
-  <script src="js/tema.js"></script>
-  <script src="js/canais.js"></script>
-  <script src="js/dados.js"></script>
-  <script src="js/pdv.js"></script>
+  <!-- tema.js e canais.js são os mesmos da página inicial.
+       dados.js guarda os produtos e vendas (compartilhado com o PDV).
+       estoque.js é só desta página. -->
+  <script src="../js/tema.js"></script>
+  <script src="../js/dados.js"></script>
+  <script src="../js/canais.js"></script>
+  <script src="../js/estoque.js"></script>
 </body>
 </html>
