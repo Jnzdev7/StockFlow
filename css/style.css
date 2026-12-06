@@ -15,6 +15,7 @@
    10. Página Estoque (tabela, filtros, sincronização)
    11. Página PDV (venda no balcão, leitura de código, pagamento)
    12. Página Relatórios (indicadores, período, gráfico, análises)
+   13. Página E-commerces (canais, sincronização) e filtro por canal no Estoque
    ========================================================= */
 
 /* ---------- 1. VARIÁVEIS DE COR ----------
@@ -981,4 +982,96 @@ input.campo--cheio::-webkit-outer-spin-button, input.campo--cheio::-webkit-inner
   .kpi { padding: 18px; }
   .receita-item { gap: 10px; }
   .receita-valor { font-size: 0.95rem; }
+}
+
+/* ---------- 13. PÁGINA E-COMMERCES ----------
+   Estilos usados só por ecommerce.html (e a faixa de filtro por
+   canal da página Estoque). Cores e cartões vêm das seções anteriores. */
+
+/* Faixa de situação geral dos canais */
+.banner-canais {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  min-height: 78px; padding: 16px 24px; border-radius: 22px; margin-top: 4px;
+  background: var(--verde-claro); color: var(--verde);
+}
+.banner-canais__texto { display: flex; align-items: center; gap: 14px; font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
+.banner-canais__texto .icone { width: 24px; height: 24px; }
+.banner-canais__sync { font-size: 0.9rem; font-weight: 600; letter-spacing: -0.02em; }
+.banner-canais--aviso { background: var(--amarelo-claro); color: var(--amarelo-texto); }
+.banner-canais--pausado { background: var(--superficie-suave); color: var(--texto-suave); border: 1px solid var(--borda); }
+[data-theme="escuro"] .banner-canais--ok { color: #4fd1a1; }
+
+/* Cartões dos marketplaces (a cor da borda de cima muda em cada canal) */
+.canais-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.canal-card { --cor-canal: var(--roxo); padding: 35px 31px 19px; border-top: 4px solid var(--cor-canal); }
+.canal-card--shopee  { --cor-canal: #f0623a; }
+.canal-card--mercado { --cor-canal: #f2c315; }
+.canal-card--amazon  { --cor-canal: #232f3e; }
+[data-theme="escuro"] .canal-card--amazon { --cor-canal: #7f93ad; }
+
+.canal-card__topo { display: flex; align-items: center; gap: 14px; }
+.canal-card__logo { width: 62px; height: 62px; flex-shrink: 0; }
+.canal-card__nome { margin-bottom: 6px; font-size: 1.4rem; line-height: 28px; letter-spacing: -0.04em; }
+
+/* Selo de estado do canal */
+.estado-canal { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+.estado-canal::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.estado-canal--ok { background: var(--verde-claro); color: var(--verde); }
+.estado-canal--pendente { background: var(--amarelo-claro); color: var(--amarelo-texto); }
+.estado-canal--pausado { background: var(--superficie-suave); color: var(--texto-suave); }
+[data-theme="escuro"] .estado-canal--ok { color: #4fd1a1; }
+
+.canal-card__vendas { margin-top: 30px; }
+.canal-card__rotulo { display: block; color: var(--texto-suave); font-size: 0.95rem; line-height: 24px; }
+.canal-card__valor { display: block; margin: 6px 0; font-size: 2.1rem; line-height: 44px; font-weight: 800; letter-spacing: -0.05em; }
+.barra-progresso { height: 8px; margin-top: 14px; border-radius: 8px; background: var(--roxo-claro); overflow: hidden; }
+.barra-progresso__fill { width: 0; height: 100%; border-radius: 8px; background: var(--cor-canal); transition: width 0.5s; }
+
+.canal-card__numeros { display: grid; grid-template-columns: 1fr 1fr; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--borda); }
+.canal-card__numeros > div { padding: 0 0 4px; }
+.canal-card__numeros > div + div { padding-left: 27px; border-left: 1px solid var(--borda); }
+.canal-card__numeros span { display: block; color: var(--texto-suave); font-size: 0.85rem; line-height: 20px; }
+.canal-card__numeros strong { display: block; margin-top: 6px; font-size: 1.5rem; line-height: 32px; letter-spacing: -0.03em; }
+
+.canal-card__ver {
+  display: flex; justify-content: space-between; align-items: center;
+  height: 48px; margin: 16px -9px 0; padding: 0 22px 0 9px; border-radius: 15px;
+  background: var(--roxo-claro); color: var(--roxo);
+  font-size: 1rem; font-weight: 700; letter-spacing: -0.02em;
+  transition: filter 0.2s;
+}
+.canal-card__ver:hover { filter: brightness(0.96); }
+.canal-card__ver .icone { width: 18px; height: 18px; }
+[data-theme="escuro"] .canal-card__ver { color: #b3a2f0; }
+
+/* Cartão de estado dos estoques */
+.status-geral { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 24px 31px; }
+.status-geral__icone { width: 55px; height: 55px; border-radius: 16px; flex-shrink: 0; display: grid; place-items: center; background: var(--verde-claro); color: var(--verde); }
+.status-geral__icone .icone { width: 24px; height: 24px; }
+.status-geral__texto { flex: 1 1 200px; min-width: 0; }
+.status-geral__texto h3 { margin-bottom: 4px; font-size: 1.4rem; line-height: 28px; letter-spacing: -0.04em; }
+.status-geral__texto p { color: var(--texto-suave); font-size: 1.05rem; line-height: 24px; }
+.status-geral--aviso .status-geral__icone { background: var(--amarelo-claro); color: var(--amarelo-texto); }
+.status-geral--pausado .status-geral__icone { background: var(--superficie-suave); color: var(--texto-suave); }
+[data-theme="escuro"] .status-geral--ok .status-geral__icone { color: #4fd1a1; }
+
+/* Faixa de filtro por canal (página Estoque) */
+.filtro-canal {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 0 31px 20px; padding: 12px 18px; border-radius: 14px;
+  background: var(--roxo-claro); font-size: 0.95rem;
+}
+.filtro-canal a { color: var(--roxo); font-weight: 700; }
+.filtro-canal a:hover { text-decoration: underline; }
+[data-theme="escuro"] .filtro-canal a { color: #b3a2f0; }
+
+/* Telas menores */
+@media (max-width: 1100px) {
+  .canais-cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .canal-card { padding: 31px 20px 19px; }
+  .status-geral { padding: 20px; }
+  .banner-canais { padding: 16px 18px; }
+  .filtro-canal { margin: 0 18px 16px; }
 }

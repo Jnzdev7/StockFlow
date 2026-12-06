@@ -38,6 +38,12 @@ const logosCanais = {
   amazon:  { nome: "Amazon",        simbolo: "#l-amazon" }
 };
 
+/* Canal pedido no endereço da página (ex.: estoque.html?canal=shopee).
+   É assim que o botão "Ver produtos" da página E-commerces filtra a lista.
+   Se o valor não for um canal conhecido, o filtro é ignorado. */
+const canalPedido = new URLSearchParams(window.location.search).get("canal");
+const canalFiltrado = CANAIS_VENDA.indexOf(canalPedido) !== -1 ? canalPedido : null;
+
 /* ---------- Elementos da página ---------- */
 const listaProdutos = document.getElementById("listaProdutos");
 const campoBusca = document.getElementById("campoBusca");
@@ -107,7 +113,8 @@ function mostrarProdutos() {
   const visiveis = produtos.filter(function (produto) {
     const combinaNome = normalizarTexto(produto.nome).includes(busca);
     const combinaSituacao = (filtro === "todos") || (calcularSituacao(produto.quantidade) === filtro);
-    return combinaNome && combinaSituacao;
+    const combinaCanal = !canalFiltrado || produto.canais.indexOf(canalFiltrado) !== -1;
+    return combinaNome && combinaSituacao && combinaCanal;
   });
 
   if (visiveis.length === 0) {
@@ -188,6 +195,13 @@ botaoSalvar.addEventListener("click", function () {
   // Quais canais estão marcados em "Sincronizar alterações"?
   const marcados = document.querySelectorAll(".sync-opcao input:checked");
   const canais = Array.from(marcados).map(function (caixa) { return caixa.value; });
+  const chavesMarcadas = Array.from(marcados).map(function (caixa) { return caixa.dataset.canal; });
+
+  // Registra a sincronização (a página E-commerces mostra o resultado):
+  // canais marcados e ativos recebem o estoque; os outros ficam "pendentes"
+  aplicarSincronizacao(alterados, chavesMarcadas);
+  const estadoCanais = carregarCanais();
+  const pausados = chavesMarcadas.filter(function (canal) { return !estadoCanais[canal].ativo; });
 
   // Confirma as quantidades e redesenha a tabela com os dados atualizados
   alterados.forEach(function (p) { p.quantidadeSalva = p.quantidade; });
@@ -200,6 +214,9 @@ botaoSalvar.addEventListener("click", function () {
   texto += canais.length > 0
     ? "Estoque sincronizado com " + listaEmTexto(canais) + "."
     : "Nenhum canal foi marcado: só o estoque da loja foi atualizado.";
+  if (pausados.length > 0) {
+    texto += " Canal pausado não recebe atualização: " + listaEmTexto(pausados.map(function (c) { return NOMES_CANAIS[c]; })) + ".";
+  }
   mostrarMensagem(texto);
 });
 
@@ -234,6 +251,10 @@ window.addEventListener("pageshow", function (evento) {
 });
 
 /* ---------- INÍCIO ---------- */
+if (canalFiltrado) {
+  document.getElementById("nomeCanalFiltro").textContent = NOMES_CANAIS[canalFiltrado];
+  document.getElementById("filtroCanal").hidden = false;
+}
 carregarDaMemoria();
 atualizarTotal();
 mostrarProdutos();

@@ -19,9 +19,12 @@
 // Nomes usados para guardar as listas no localStorage
 const CHAVE_PRODUTOS = "stockflow-produtos";
 const CHAVE_VENDAS = "stockflow-vendas";
+const CHAVE_CANAIS = "stockflow-canais";   // estado dos canais (ativo, pendente, última sincronização)
 
 // Canais onde uma venda pode acontecer (o PDV registra sempre "loja")
 const CANAIS_VENDA = ["loja", "shopee", "mercado", "amazon"];
+// Canais online (a loja física não tem estoque a sincronizar)
+const MARKETPLACES = ["shopee", "mercado", "amazon"];
 const NOMES_CANAIS = { loja: "Loja Física", shopee: "Shopee", mercado: "Mercado Livre", amazon: "Amazon" };
 
 /* Produtos de exemplo: só são usados na PRIMEIRA vez que o sistema
@@ -259,10 +262,142 @@ function registrarVenda(dadosVenda) {
   if (!gravarArmazenamento(CHAVE_VENDAS, vendas) || !salvarProdutos(lista)) {
     return { ok: false, erro: "Não foi possível salvar a venda neste navegador." };
   }
+  // O estoque mudou: os marketplaces ligados ao produto são atualizados automaticamente
+  aplicarSincronizacao([produto], MARKETPLACES);
   return { ok: true, venda: venda, produto: produto };
 }
 
-/* ---------- 5. MENSAGEM DE CONFIRMAÇÃO (compartilhada) ----------
+/* ---------- 5. CANAIS DE VENDA ----------
+   Guarda, para cada canal:
+   - ativo:                 true = canal ligado (chaves da página Início)
+   - pendente:              true = o estoque do canal ficou diferente do seu
+   - ultimaSincronizacao:   data e hora (ISO) do último envio de estoque
+   Estes dados alimentam a página E-commerces e o cabeçalho. */
+
+// Devolve o estado dos 4 canais (canais novos começam ativos e sem pendência)
+function carregarCanais() {
+  const salvo = lerArmazenamento(CHAVE_CANAIS, {});
+  const estado = {};
+  CANAIS_VENDA.forEach(function (canal) {
+    const item = salvo[canal] || {};
+    estado[canal] = {
+      ativo: item.ativo !== false,
+      pendente: item.pendente === true,
+      ultimaSincronizacao: item.ultimaSincronizacao || null
+    };
+  });
+  return estado;
+}
+
+function salvarCanais(estado) {
+  return gravarArmazenamento(CHAVE_CANAIS, estado);
+}
+
+// Liga/desliga canais: recebe { loja: true, shopee: false, ... }
+function definirCanaisAtivos(mapa) {
+  const estado = carregarCanais();
+  CANAIS_VENDA.forEach(function (canal) {
+    if (typeof mapa[canal] === "boolean") estado[canal].ativo = mapa[canal];
+  });
+  return salvarCanais(estado);
+}
+
+/* Avisa que o estoque de alguns produtos mudou.
+   Para cada marketplace ligado a algum desses produtos:
+   - se o canal está ativo e foi marcado para sincronizar -> recebe a atualização agora
+   - senão -> fica "pendente" (estoque diferente do seu) até a próxima sincronização */
+function aplicarSincronizacao(produtosAlterados, canaisMarcados) {
+  const estado = carregarCanais();
+  const agora = new Date().toISOString();
+
+  MARKETPLACES.forEach(function (canal) {
+    const afetado = produtosAlterados.some(function (produto) {
+      return (produto.canais || []).indexOf(canal) !== -1;
+    });
+    if (!afetado) return;
+
+    if (estado[canal].ativo && canaisMarcados.indexOf(canal) !== -1) {
+      estado[canal].ultimaSincronizacao = agora;
+    } else {
+      estado[canal].pendente = true;
+    }
+  });
+  salvarCanais(estado);
+}
+
+/* "Sincronizar agora": envia o estoque completo para todos os marketplaces ativos
+   e limpa as pendências. Devolve a lista dos canais sincronizados. */
+function sincronizarAgora() {
+  const estado = carregarCanais();
+  const agora = new Date().toISOString();
+  const feitos = [];
+
+  MARKETPLACES.forEach(function (canal) {
+    if (estado[canal].ativo) {
+      estado[canal].pendente = false;
+      estado[canal].ultimaSincronizacao = agora;
+      feitos.push(canal);
+    }
+  });
+  salvarCanais(estado);
+  return feitos;
+}
+
+/* ---------- 6. VENDAS COM VALOR (usadas pelos relatórios e pelo E-commerces) ---------- */
+
+// Date -> "2026-12-05" (no fuso do computador)
+function paraTexto(data) {
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+  return data.getFullYear() + "-" + mes + "-" + dia;
+}
+
+// Data real em que a venda aconteceu (a venda guarda data e hora em ISO)
+function dataDaVenda(venda) {
+  return paraTexto(new Date(venda.data));
+}
+
+function horaDaVenda(venda) {
+  const data = new Date(venda.data);
+  return String(data.getHours()).padStart(2, "0") + ":" + String(data.getMinutes()).padStart(2, "0");
+}
+
+const formatoMoeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+// "R$ 1.240,00" — ou "—" quando o valor não existe (null)
+function formatarMoeda(valor) {
+  return valor === null ? "—" : formatoMoeda.format(valor);
+}
+
+/* Devolve todas as vendas já com:
+   - valor: preço x quantidade (null se o preço não foi cadastrado)
+   - lucro: (preço - custo) x quantidade (null se faltar preço OU custo)
+   Usa o preço gravado na venda; se não houver, usa o preço atual do produto.
+   Nenhum valor é inventado. */
+function vendasComValor() {
+  const porId = {};
+  carregarProdutos().forEach(function (produto) { porId[produto.id] = produto; });
+
+  return carregarVendas().map(function (venda) {
+    const produto = porId[venda.produtoId] || {};
+    const preco = temValor(venda.precoUnitario) ? venda.precoUnitario : (temValor(produto.preco) ? produto.preco : null);
+    const custo = temValor(venda.custoUnitario) ? venda.custoUnitario : (temValor(produto.custo) ? produto.custo : null);
+
+    return {
+      data: dataDaVenda(venda),
+      hora: horaDaVenda(venda),
+      momento: new Date(venda.data).getTime(),
+      produtoId: venda.produtoId,
+      produtoNome: venda.produtoNome,
+      quantidade: venda.quantidade,
+      canal: venda.canal || "loja",
+      valor: preco === null ? null : preco * venda.quantidade,
+      lucro: (preco !== null && custo !== null) ? (preco - custo) * venda.quantidade : null
+    };
+  });
+}
+
+/* ---------- 7. MENSAGEM DE CONFIRMAÇÃO (compartilhada) ----------
    Mostra o aviso no canto da tela. A página precisa ter
    <div class="mensagem" id="mensagem"></div>.
    tipo: "aviso" deixa a mensagem roxa; sem tipo, ela fica verde. */
