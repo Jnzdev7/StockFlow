@@ -1,5 +1,5 @@
 /* =========================================================
-   StockFlow · js/pdv.js
+   Stockflow · js/pdv.js
    Funcionalidades EXCLUSIVAS da página PDV (pdv.html).
    O tema e as chaves de canais ficam em tema.js e canais.js.
    Os produtos e as vendas ficam em js/dados.js, compartilhados

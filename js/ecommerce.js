@@ -1,5 +1,5 @@
 /* =========================================================
-   StockFlow · js/ecommerce.js
+   Stockflow · js/ecommerce.js
    Funcionalidades EXCLUSIVAS da página E-commerces (ecommerce.html).
    Tema e pílula do cabeçalho: tema.js e canais.js.
    Produtos, vendas e canais: js/dados.js (fonte única dos dados).

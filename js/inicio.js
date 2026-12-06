@@ -1,5 +1,5 @@
 /* =========================================================
-   StockFlow · js/inicio.js
+   Stockflow · js/inicio.js
    Dados e indicadores EXCLUSIVOS da página Início (index.html).
    1. Guarda os dados fictícios
    2. Mostra esses dados na tela

@@ -1,5 +1,5 @@
 /* =========================================================
-   StockFlow · Página Início
+   Stockflow · Página Início
    O que este arquivo faz:
    1. Guarda os dados fictícios dos indicadores
    2. Mostra esses dados na tela

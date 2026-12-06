@@ -1,5 +1,5 @@
 /* =========================================================
-   StockFlow · js/tema.js
+   Stockflow · js/tema.js
    Tema claro/escuro. Carregado em TODAS as páginas.
    O CSS troca as cores pelo atributo data-theme do <html>.
    ========================================================= */

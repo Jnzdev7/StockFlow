@@ -1,5 +1,5 @@
 /* =========================================================
-   StockFlow · js/canais.js
+   Stockflow · js/canais.js
    Chaves dos canais de venda (Loja Física, Shopee, Mercado
    Livre e Amazon) e a pílula "Todos os Canais Ativos" do
    cabeçalho.

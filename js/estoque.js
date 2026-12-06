@@ -1,5 +1,5 @@
 /* =========================================================
-   StockFlow · js/estoque.js
+   Stockflow · js/estoque.js
    Funcionalidades EXCLUSIVAS da página Estoque (estoque.html).
    O tema e as chaves de canais ficam em tema.js e canais.js.
    Os PRODUTOS vêm de js/dados.js (compartilhados com o PDV).

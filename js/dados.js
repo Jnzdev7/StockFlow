@@ -1,5 +1,5 @@
 /* =========================================================
-   StockFlow · js/dados.js
+   Stockflow · js/dados.js
    DADOS COMPARTILHADOS entre as páginas (Estoque, PDV e,
    futuramente, Cadastro e Relatórios).
 

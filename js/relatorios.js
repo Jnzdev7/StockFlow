@@ -1,5 +1,5 @@
 /* =========================================================
-   StockFlow · js/relatorios.js
+   Stockflow · js/relatorios.js
    Funcionalidades EXCLUSIVAS da página Relatórios (relatorios.html).
    O tema e as chaves de canais ficam em tema.js e canais.js.
    Produtos e vendas vêm de js/dados.js (fonte única dos dados):
