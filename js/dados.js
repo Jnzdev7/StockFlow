@@ -137,6 +137,7 @@ function adicionarProduto(novo) {
     codigo: novo.codigo || "",
     preco: preco.valor,
     custo: custo.valor,
+    descricao: novo.descricao || "",   // texto da descrição (com **negrito** e • listas)
     imagem: novo.imagem || null,
     foto: 0
   };
@@ -400,13 +401,14 @@ function vendasComValor() {
 /* ---------- 7. MENSAGEM DE CONFIRMAÇÃO (compartilhada) ----------
    Mostra o aviso no canto da tela. A página precisa ter
    <div class="mensagem" id="mensagem"></div>.
-   tipo: "aviso" deixa a mensagem roxa; sem tipo, ela fica verde. */
+   tipo: "aviso" deixa a mensagem roxa, "erro" deixa vermelha;
+   sem tipo, ela fica verde. */
 let temporizadorMensagem;
 
 function mostrarMensagem(texto, tipo) {
   const caixa = document.getElementById("mensagem");
   caixa.textContent = texto;
-  caixa.className = "mensagem visivel" + (tipo === "aviso" ? " aviso" : "");
+  caixa.className = "mensagem visivel" + (tipo === "aviso" ? " aviso" : tipo === "erro" ? " erro" : "");
   clearTimeout(temporizadorMensagem);
   temporizadorMensagem = setTimeout(function () {
     caixa.classList.remove("visivel");

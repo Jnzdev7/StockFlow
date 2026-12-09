@@ -16,6 +16,7 @@
    11. Página PDV (venda no balcão, leitura de código, pagamento)
    12. Página Relatórios (indicadores, período, gráfico, análises)
    13. Página E-commerces (canais, sincronização) e filtro por canal no Estoque
+   14. Página Cadastro (formulário, foto, descrição, leitor, publicação)
    ========================================================= */
 
 /* ---------- 1. VARIÁVEIS DE COR ----------
@@ -613,6 +614,7 @@ h1, h2, h3 { letter-spacing: -0.04em; }
 }
 .mensagem.visivel { opacity: 1; transform: translateY(0); }
 .mensagem.aviso { background: var(--roxo); }
+.mensagem.erro { background: #c0392b; }
 
 /* Telas menores */
 @media (max-width: 1100px) {
@@ -1077,42 +1079,185 @@ input.campo--cheio::-webkit-outer-spin-button, input.campo--cheio::-webkit-inner
   .filtro-canal { margin: 0 18px 16px; }
 }
 
-/* ---------- 14. PÁGINA CADASTRO ---------- */
-.cadastro-form { margin-top: 24px; padding: 32px; }
-.cadastro-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.cadastro-grid label, .cadastro-canais legend {
-  color: var(--texto); font-size: 0.95rem; font-weight: 700;
+/* ---------- 14. PÁGINA CADASTRO ----------
+   Estilos usados só por cadastro.html. Título, botões, campos de texto,
+   leitor de código (.scanner), mensagem e botão "Voltar" vêm das seções
+   anteriores. As cores claras do formulário ficam em variáveis (--cad-...)
+   para o tema escuro poder trocá-las. */
+
+/* Coluna central (título + cartão), igual à do PDV */
+.cad-coluna { width: 100%; max-width: 1324px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+
+.cad-card {
+  --cad-fundo: #faf9fd;          /* fundo dos campos */
+  --cad-borda: #ebe8f3;          /* borda dos campos */
+  --cad-tracejado: #cdc5ea;      /* borda tracejada (foto e leitor) */
+  --cad-lilas: #f8f6fe;          /* fundo lilás suave */
+  --cad-lilas-borda: #ddd6f3;    /* borda do cartão de publicação */
+  --cad-selecionado: #a89bdc;    /* borda do canal marcado */
+  --cad-apagado: #9d9aae;        /* texto de dica (placeholder) */
+  padding: 40px 40px 38px;
 }
-.cadastro-grid input {
-  display: block; width: 100%; height: 48px; margin-top: 8px; padding: 0 14px;
-  border: 1px solid var(--borda); border-radius: 12px;
-  background: var(--superficie); color: var(--texto); font: inherit;
+[data-theme="escuro"] .cad-card {
+  --cad-fundo: #262138;
+  --cad-borda: #332f48;
+  --cad-tracejado: #5a4d8f;
+  --cad-lilas: #221e35;
+  --cad-lilas-borda: #3a3358;
+  --cad-selecionado: #7e6cc4;
+  --cad-apagado: #8c88a6;
 }
-.cadastro-grid input:focus { outline: 3px solid var(--roxo-claro); border-color: var(--roxo); }
-.cadastro-canais {
-  width: 100%; min-width: 0;
-  display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 24px;
-  padding: 18px; border: 1px solid var(--borda); border-radius: 14px;
+
+/* Cabeçalho do cartão */
+.cad-cabecalho { display: flex; align-items: center; gap: 16px; padding-bottom: 32px; border-bottom: 1px solid var(--borda); }
+.cad-cabecalho__icone {
+  width: 67px; height: 67px; border-radius: 18px; flex-shrink: 0;
+  background: var(--roxo-claro); color: var(--roxo);
+  display: grid; place-items: center;
 }
-.cadastro-canais legend { margin-bottom: 4px; }
-.cadastro-canais label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.95rem; }
-.cadastro-acoes { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 24px; }
-.cadastro-acoes .botao-primario,
-.cadastro-acoes .botao-secundario {
-  height: 48px; min-height: 48px; padding: 0 18px;
-  border-radius: 14px;
+[data-theme="escuro"] .cad-cabecalho__icone { color: #b3a2f0; }
+.cad-cabecalho__icone .icone { width: 30px; height: 30px; stroke-width: 1.6; }
+.cad-cabecalho .titulo-cartao { font-size: 1.6rem; margin-bottom: 10px; }
+.cad-cabecalho .subtitulo { font-size: 1rem; }
+
+.cad-form { padding-top: 33px; }
+
+/* Campos de texto: 2 por linha */
+.cad-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 29px 27px; }
+.rotulo-campo small { color: var(--texto-suave); font-size: 0.85rem; font-weight: 400; }
+.cad-input {
+  display: block; width: 100%; height: 66px; padding: 0 22px; border-radius: 16px;
+  background: var(--cad-fundo); border: 1px solid var(--cad-borda); color: var(--texto);
+  font: inherit; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.mensagem-cadastro { margin-right: auto; color: var(--texto-suave); font-size: 0.95rem; }
-.mensagem-cadastro--ok { color: var(--verde); }
-.mensagem-cadastro--erro { color: var(--laranja); }
-.botao-secundario {
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--borda); background: var(--superficie); color: var(--texto);
-  font: inherit; font-weight: 700; cursor: pointer;
+.cad-input::placeholder { color: var(--cad-apagado); font-weight: 600; }
+.cad-input:focus { outline: none; border-color: var(--roxo); box-shadow: 0 0 0 3px var(--roxo-claro); }
+.cad-input--apagado { color: var(--cad-apagado); }   /* "0" da quantidade antes de mexer */
+input.cad-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input.cad-input::-webkit-outer-spin-button, input.cad-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Foto + descrição lado a lado */
+.cad-midia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 27px; margin-top: 31px; align-items: start; }
+
+/* Área para soltar ou escolher a foto */
+.cad-foto {
+  position: relative; min-height: 242px; padding: 24px;
+  display: grid; place-items: center; text-align: center; cursor: pointer;
+  border: 1px dashed var(--cad-tracejado); border-radius: 22px; background: var(--cad-lilas);
+  transition: border-color 0.2s, background 0.2s;
+}
+.cad-foto:hover, .cad-foto:focus-visible, .cad-foto--sobre { border-color: var(--roxo); background: var(--roxo-claro); outline: none; }
+.cad-foto__icone {
+  display: grid; place-items: center; width: 79px; height: 79px; margin: 0 auto 14px;
+  border-radius: 22px; background: var(--superficie); color: var(--roxo);
+  box-shadow: 0 4px 14px rgba(40, 30, 80, 0.06);
+}
+[data-theme="escuro"] .cad-foto__icone { color: #b3a2f0; }
+.cad-foto__icone .icone { width: 30px; height: 30px; stroke-width: 1.5; }
+.cad-foto__vazio strong { display: block; font-size: 1.05rem; line-height: 24px; letter-spacing: -0.02em; }
+.cad-foto__vazio small { display: block; margin-top: 9px; color: var(--texto-suave); font-size: 0.85rem; line-height: 24px; }
+/* Prévia da foto escolhida */
+.cad-foto__previa { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; }
+.cad-foto__previa img { max-width: 100%; max-height: 100%; border-radius: 14px; object-fit: contain; }
+.cad-foto__remover {
+  position: absolute; right: 14px; bottom: 14px; height: 36px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: var(--superficie); color: var(--texto); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 2px 10px rgba(40, 30, 80, 0.18);
+}
+.cad-foto__remover:hover { color: #c0392b; }
+
+/* Editor de descrição: barra + área de texto */
+.cad-editor-barra {
+  display: flex; align-items: center; gap: 8px; height: 46px; margin-bottom: 11px; padding: 0 12px;
+  border: 1px solid var(--cad-borda); border-radius: 16px 16px 6px 6px; background: var(--cad-fundo);
+}
+.cad-editor-barra button {
+  height: 28px; min-width: 30px; padding: 0 10px; border: 0; border-radius: 8px; cursor: pointer;
+  background: var(--superficie); color: var(--texto); font: inherit; font-size: 0.85rem; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 0 0 1px var(--cad-borda); transition: color 0.2s, box-shadow 0.2s;
+}
+.cad-editor-barra button:hover, .cad-editor-barra button:focus-visible { color: var(--roxo); box-shadow: 0 0 0 1px var(--roxo); outline: none; }
+.cad-editor-barra span { margin-left: auto; color: var(--texto-suave); font-size: 0.85rem; }
+.cad-descricao {
+  display: block; width: 100%; height: 220px; padding: 19px 20px; resize: vertical;
+  border: 1px solid var(--cad-borda); border-radius: 16px; background: var(--cad-fundo); color: var(--texto);
+  font: inherit; font-size: 1rem; line-height: 1.55;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.cad-descricao::placeholder { color: var(--cad-apagado); }
+.cad-descricao:focus { outline: none; border-color: var(--roxo); box-shadow: 0 0 0 3px var(--roxo-claro); }
+
+/* "Tem o produto em mãos?" */
+.cad-scanner {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 36px; padding: 25px;
+  border: 1px dashed var(--cad-tracejado); border-radius: 22px; background: var(--cad-lilas);
+}
+.cad-scanner__icone {
+  display: grid; place-items: center; width: 76px; height: 76px; flex-shrink: 0;
+  border-radius: 20px; background: var(--superficie); color: var(--roxo);
+}
+[data-theme="escuro"] .cad-scanner__icone { color: #b3a2f0; }
+.cad-scanner__icone .icone { width: 38px; height: 38px; stroke-width: 1.5; }
+.cad-scanner .botao-suave { min-width: min(350px, 100%); }   /* largura do botão no Figma */
+.cad-scanner__texto { flex: 1 1 200px; min-width: 0; }
+.cad-scanner__texto strong { display: block; font-size: 1.2rem; line-height: 28px; letter-spacing: -0.03em; }
+.cad-scanner__texto p { margin-top: 8px; color: var(--texto-suave); font-size: 1rem; line-height: 24px; }
+
+/* "Escolha onde publicar imediatamente" */
+.cad-publicar {
+  margin-top: 34px; padding: 31px 28px 28px;
+  border: 1px solid var(--cad-lilas-borda); border-radius: 24px; background: var(--cad-lilas);
+}
+.cad-publicar h3 { font-size: 1.5rem; line-height: 32px; letter-spacing: -0.04em; }
+.cad-publicar .subtitulo { margin-top: 10px; font-size: 1rem; }
+.cad-opcoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.cad-opcao {
+  position: relative; display: flex; align-items: center; gap: 11px; height: 81px; padding: 0 15px; cursor: pointer;
+  background: var(--superficie); border: 1px solid var(--cad-borda); border-radius: 18px;
+  transition: border-color 0.2s;
+}
+.cad-opcao input { position: absolute; opacity: 0; pointer-events: none; }   /* esconde o checkbox real */
+.cad-opcao:has(input:checked) { border-color: var(--cad-selecionado); }
+.cad-opcao:has(input:focus-visible) { outline: 3px solid var(--roxo-claro); outline-offset: 2px; }
+.cad-opcao .caixa {
+  position: relative; width: 22px; height: 22px; flex-shrink: 0; border-radius: 7px;
+  border: 2px solid #b9b6c8; background: var(--superficie); transition: background 0.2s, border-color 0.2s;
+}
+.cad-opcao input:checked + .caixa { background: var(--roxo); border-color: var(--roxo); }
+.cad-opcao input:checked + .caixa::after {   /* o "check" branco */
+  content: ""; position: absolute; left: 5.5px; top: 1.5px; width: 5px; height: 10px;
+  border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+}
+.cad-opcao__texto { min-width: 0; }
+.cad-opcao__texto strong { display: block; font-size: 1rem; font-weight: 600; line-height: 24px; letter-spacing: -0.02em; }
+.cad-opcao__texto small { display: block; color: var(--texto-suave); font-size: 0.8rem; line-height: 20px; }
+
+/* Rodapé do cartão */
+.cad-rodape {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+  margin-top: 32px; padding-top: 31px; border-top: 1px solid var(--borda);
+}
+.cad-rodape .aviso-ok { font-size: 1rem; font-weight: 400; }
+.cad-rodape .botao-primario { min-width: min(424px, 100%); }   /* largura do botão no Figma */
+
+/* "Voltar para menu": largura do botão no Figma */
+.cad-voltar { min-width: min(289px, 100%); justify-content: center; }
+
+/* Telas menores */
+@media (max-width: 1100px) {
+  .cad-opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .cad-midia { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
-  .cadastro-form { padding: 20px; }
-  .cadastro-grid { grid-template-columns: 1fr; }
-  .cadastro-acoes { flex-wrap: wrap; }
-  .mensagem-cadastro { width: 100%; }
+  .cad-card { padding: 28px 20px; }
+  .cad-editor-barra span { display: none; }   /* sem espaço para o rótulo no celular */
+  .cad-cabecalho { flex-wrap: wrap; }
+  .cad-campos { grid-template-columns: minmax(0, 1fr); }
+  .cad-opcoes { grid-template-columns: minmax(0, 1fr); }
+  .cad-scanner .botao-suave { width: 100%; }
+  .cad-rodape { flex-direction: column; align-items: stretch; }
+  .cad-rodape .botao-primario { width: 100%; }
 }

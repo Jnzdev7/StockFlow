@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stockflow · Cadastrar Produto</title>
+  <title>Stockflow · Cadastrar Produtos</title>
   <link rel="icon" type="image/png" href="../img/stockflow-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -20,6 +20,8 @@
       <symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+      <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
       <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
     </defs>
   </svg>
@@ -56,42 +58,172 @@
       </div>
     </header>
 
-    <main class="conteudo">
-      <div class="pagina-topo">
+    <main class="conteudo conteudo--estoque">
+      <div class="cad-coluna">
+
+        <!-- Título da página -->
         <div>
           <span class="rotulo">Gestão da loja</span>
-          <h2 class="pagina-titulo">Cadastrar Produto</h2>
-          <p class="pagina-descricao">Adicione um novo produto ao estoque da loja.</p>
+          <h2 class="pagina-titulo">Cadastrar Produtos</h2>
+          <p class="pagina-descricao">Preencha as informações abaixo ou use o leitor de código.</p>
         </div>
-        <a class="botao-voltar" href="estoque.html">Ver estoque</a>
+
+        <form class="cartao cad-card" id="formCadastro" autocomplete="off">
+
+          <!-- Cabeçalho do cartão -->
+          <header class="cad-cabecalho">
+            <span class="cad-cabecalho__icone"><svg class="icone"><use href="#i-plus"/></svg></span>
+            <div>
+              <h3 class="titulo-cartao">Informações do produto</h3>
+              <p class="subtitulo">Os campos abaixo são obrigatórios.</p>
+            </div>
+          </header>
+
+          <div class="cad-form">
+
+            <!-- Campos de texto (o js/cadastro.js lê cada um pelo id) -->
+            <div class="cad-campos">
+              <div>
+                <label class="rotulo-campo" for="nomeProduto">Nome do produto</label>
+                <input class="cad-input" id="nomeProduto" type="text" required maxlength="100" placeholder="Ex.: Vestido Midi Floral">
+              </div>
+              <div>
+                <label class="rotulo-campo" for="categoriaProduto">Categoria</label>
+                <input class="cad-input" id="categoriaProduto" type="text" required maxlength="60" placeholder="Ex.: Vestidos">
+              </div>
+              <div>
+                <label class="rotulo-campo" for="precoProduto">Preço de venda</label>
+                <input class="cad-input" id="precoProduto" type="text" inputmode="decimal" required placeholder="R$ 0,00">
+              </div>
+              <div>
+                <label class="rotulo-campo" for="quantidadeProduto">Quantidade em estoque</label>
+                <input class="cad-input cad-input--apagado" id="quantidadeProduto" type="number" required min="0" max="9999" step="1" value="0">
+              </div>
+
+              <!-- Estes dois campos NÃO estão no Figma. Eles existem porque o Relatório
+                   precisa do custo (para calcular o lucro) e o PDV precisa do código de
+                   barras. São opcionais: para tirá-los, apague estes dois blocos. -->
+              <div>
+                <label class="rotulo-campo" for="custoProduto">Custo do produto <small>(opcional)</small></label>
+                <input class="cad-input" id="custoProduto" type="text" inputmode="decimal" placeholder="R$ 0,00">
+              </div>
+              <div>
+                <label class="rotulo-campo" for="codigoProduto">Código de barras <small>(opcional)</small></label>
+                <input class="cad-input" id="codigoProduto" type="text" maxlength="60" placeholder="Digite ou use o leitor abaixo">
+              </div>
+            </div>
+
+            <!-- Foto e descrição -->
+            <div class="cad-midia">
+              <div>
+                <span class="rotulo-campo" id="rotuloFoto">Foto do Produto</span>
+
+                <!-- Clique, ou arraste uma imagem para cá -->
+                <div class="cad-foto" id="areaFoto" role="button" tabindex="0" aria-labelledby="rotuloFoto">
+                  <input type="file" id="arquivoFoto" accept="image/png,image/jpeg" hidden>
+
+                  <div class="cad-foto__vazio" id="fotoVazio">
+                    <span class="cad-foto__icone"><svg class="icone"><use href="#i-plus"/></svg></span>
+                    <strong>Arraste ou selecione uma imagem</strong>
+                    <small>PNG ou JPG • foto quadrada recomendada</small>
+                  </div>
+
+                  <div class="cad-foto__previa" id="fotoPrevia" hidden>
+                    <img id="imagemPrevia" alt="Prévia da foto do produto">
+                    <button type="button" class="cad-foto__remover" id="removerFoto">Remover foto</button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="rotulo-campo" for="descricaoProduto">Descrição do Produto</label>
+                <div class="cad-editor-barra">
+                  <button type="button" id="botaoNegrito" title="Negrito (Ctrl+B)" aria-label="Negrito">B</button>
+                  <button type="button" id="botaoLista" title="Lista com marcadores">• Lista</button>
+                  <span>Formatação básica</span>
+                </div>
+                <textarea class="cad-descricao" id="descricaoProduto" maxlength="1000" placeholder="Descreva tecido, modelagem, medidas e diferenciais..."></textarea>
+              </div>
+            </div>
+
+            <!-- Leitor de código -->
+            <div class="cad-scanner">
+              <span class="cad-scanner__icone"><svg class="icone"><use href="#i-scan"/></svg></span>
+              <div class="cad-scanner__texto">
+                <strong>Tem o produto em mãos?</strong>
+                <p>Leia o QR Code ou código de barras para preencher mais rápido.</p>
+              </div>
+              <button type="button" class="botao-suave" id="botaoEscanear">
+                <svg class="icone"><use href="#i-scan"/></svg>
+                Scanner QR Code / Barcode
+              </button>
+            </div>
+
+            <!-- Painel que abre ao clicar no leitor (câmera ou código digitado) -->
+            <div class="scanner" id="painelScanner" hidden>
+              <video class="scanner__video" id="videoScanner" muted playsinline hidden></video>
+              <p class="scanner__status" id="statusScanner"></p>
+              <div class="scanner__manual">
+                <input class="campo" id="campoCodigo" type="text" inputmode="numeric" autocomplete="off"
+                       placeholder="Digite o código de barras" aria-label="Código de barras">
+                <button type="button" class="botao-suave botao-suave--pequeno" id="botaoUsarCodigo">Usar código</button>
+                <button type="button" class="botao-texto" id="botaoFecharScanner">Fechar</button>
+              </div>
+            </div>
+
+            <!-- Onde publicar: cada caixa é um canal (o value é o nome interno do canal) -->
+            <div class="cad-publicar" role="group" aria-labelledby="tituloPublicar">
+              <h3 id="tituloPublicar">Escolha onde publicar imediatamente</h3>
+              <p class="subtitulo">O produto ficará disponível nos canais marcados assim que for salvo.</p>
+              <div class="cad-opcoes">
+                <label class="cad-opcao">
+                  <input type="checkbox" name="canais" value="loja" checked>
+                  <span class="caixa"></span>
+                  <span class="cad-opcao__texto"><strong>Loja Física</strong><small>Estoque da loja</small></span>
+                </label>
+                <label class="cad-opcao">
+                  <input type="checkbox" name="canais" value="shopee" checked>
+                  <span class="caixa"></span>
+                  <span class="cad-opcao__texto"><strong>Shopee</strong><small>Publicação online</small></span>
+                </label>
+                <label class="cad-opcao">
+                  <input type="checkbox" name="canais" value="mercado" checked>
+                  <span class="caixa"></span>
+                  <span class="cad-opcao__texto"><strong>Mercado Livre</strong><small>Publicação online</small></span>
+                </label>
+                <label class="cad-opcao">
+                  <input type="checkbox" name="canais" value="amazon">
+                  <span class="caixa"></span>
+                  <span class="cad-opcao__texto"><strong>Amazon</strong><small>Publicação online</small></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rodapé do cartão -->
+          <footer class="cad-rodape">
+            <p class="aviso-ok">
+              <svg class="icone"><use href="#i-check"/></svg>
+              Você poderá editar estas informações depois.
+            </p>
+            <button type="submit" class="botao-primario" id="botaoSalvar">
+              <svg class="icone"><use href="#i-plus"/></svg>
+              Salvar e Adicionar ao Estoque Agora
+            </button>
+          </footer>
+        </form>
       </div>
 
-      <form class="cartao cadastro-form" id="formCadastro">
-        <div class="cadastro-grid">
-          <label>Nome do produto *<input type="text" id="nomeProduto" required maxlength="100"></label>
-          <label>Categoria<input type="text" id="categoriaProduto" maxlength="60" placeholder="Ex.: Vestidos"></label>
-          <label>Código de barras<input type="text" id="codigoProduto" maxlength="30"></label>
-          <label>Quantidade inicial<input type="number" id="quantidadeProduto" min="0" max="9999" value="0"></label>
-          <label>Preço de venda<input type="number" id="precoProduto" min="0" step="0.01" placeholder="0,00"></label>
-          <label>Custo<input type="number" id="custoProduto" min="0" step="0.01" placeholder="0,00"></label>
-        </div>
-
-        <fieldset class="cadastro-canais">
-          <legend>Canais de venda</legend>
-          <label><input type="checkbox" name="canais" value="loja" checked> Loja Física</label>
-          <label><input type="checkbox" name="canais" value="shopee"> Shopee</label>
-          <label><input type="checkbox" name="canais" value="mercado"> Mercado Livre</label>
-          <label><input type="checkbox" name="canais" value="amazon"> Amazon</label>
-        </fieldset>
-
-        <div class="cadastro-acoes">
-          <p class="mensagem-cadastro" id="mensagemCadastro" role="status"></p>
-          <button type="reset" class="botao-secundario">Limpar</button>
-          <button type="submit" class="botao-primario">Cadastrar produto</button>
-        </div>
-      </form>
+      <!-- Volta para a página inicial -->
+      <a class="botao-voltar cad-voltar" href="../index.html">
+        <svg class="icone"><path d="m15 18-6-6 6-6"/></svg>
+        Voltar para menu
+      </a>
     </main>
   </div>
+
+  <!-- Mensagem de confirmação ou de erro (canto da tela) -->
+  <div class="mensagem" id="mensagem" role="status" aria-live="polite"></div>
 
   <script src="../js/tema.js"></script>
   <script src="../js/dados.js"></script>
