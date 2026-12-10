@@ -207,10 +207,12 @@ function adicionarProduto(novo) {
     codigo: novo.codigo || "",
     preco: preco.valor,
     custo: custo.valor,
-    descricao: novo.descricao || "",   // texto da descrição (com **negrito** e • listas)
+    descricao: novo.descricao || "",
     imagem: novo.imagem || null,
     foto: 0
   };
+
+  produto.sku = gerarSku(produto);
 
   lista.push(produto);
 
@@ -314,6 +316,130 @@ function definirPrecoCusto(id, preco, custo) {
   return {
     ok: true,
     produto: produto
+  };
+}
+
+/* ---------- 3.2 SKU, DINHEIRO E EDIÇÃO RÁPIDA ---------- */
+
+function gerarSku(produto) {
+  const palavras = normalizarTexto(produto.nome)
+    .split(/[^a-z0-9]+/)
+    .filter(function (palavra) {
+      return palavra !== "";
+    });
+
+  const categoria = normalizarTexto(produto.categoria || "")
+    .replace(/[^a-z0-9]/g, "");
+
+  const primeira = (palavras[0] || "prd").slice(0, 3);
+  const ultima = (
+    palavras.length > 1
+      ? palavras[palavras.length - 1]
+      : (categoria || palavras[0] || "prd")
+  ).slice(0, 3);
+
+  return (
+    primeira + "-" + ultima + "-" +
+    String(produto.id).padStart(3, "0")
+  ).toUpperCase();
+}
+
+function obterSku(produto) {
+  return produto.sku || gerarSku(produto);
+}
+
+function lerDinheiro(texto) {
+  const limpo = String(texto).replace(/[^\d,.-]/g, "");
+
+  if (limpo === "") {
+    return null;
+  }
+
+  const normal = limpo.indexOf(",") !== -1
+    ? limpo.replace(/\./g, "").replace(",", ".")
+    : limpo;
+
+  const numero = Number(normal);
+
+  return isFinite(numero) ? numero : NaN;
+}
+
+function salvarEdicaoProduto(id, mudancas) {
+  const preco = lerDinheiro(
+    mudancas.preco === undefined || mudancas.preco === null
+      ? ""
+      : mudancas.preco
+  );
+
+  if (preco === null || isNaN(preco) || preco <= 0) {
+    return {
+      ok: false,
+      erro: "Informe um preço de venda maior que zero."
+    };
+  }
+
+  const descricao = String(mudancas.descricao || "").trim();
+
+  if (descricao.length > 1000) {
+    return {
+      ok: false,
+      erro: "A descrição pode ter no máximo 1000 caracteres."
+    };
+  }
+
+  const canais = CANAIS_VENDA.filter(function (canal) {
+    return (mudancas.canais || []).indexOf(canal) !== -1;
+  });
+
+  const lista = carregarProdutos();
+
+  const produto = lista.find(function (item) {
+    return item.id === id;
+  });
+
+  if (!produto) {
+    return {
+      ok: false,
+      erro: "Produto não encontrado."
+    };
+  }
+
+  const canaisAntes = (produto.canais || []).slice();
+
+  produto.preco = preco;
+  produto.descricao = descricao;
+  produto.canais = canais;
+  produto.sku = obterSku(produto);
+
+  if (!salvarProdutos(lista)) {
+    return {
+      ok: false,
+      erro: "Não foi possível salvar neste navegador."
+    };
+  }
+
+  const envolvidos = CANAIS_VENDA.filter(function (canal) {
+    return (
+      canais.indexOf(canal) !== -1 ||
+      canaisAntes.indexOf(canal) !== -1
+    );
+  });
+
+  aplicarSincronizacao(
+    [Object.assign({}, produto, { canais: envolvidos })],
+    envolvidos
+  );
+
+  const estado = carregarCanais();
+
+  const pausados = envolvidos.filter(function (canal) {
+    return canal !== "loja" && !estado[canal].ativo;
+  });
+
+  return {
+    ok: true,
+    produto: produto,
+    pausados: pausados
   };
 }
 
@@ -550,13 +676,16 @@ function vendasComValor() {
    <div class="mensagem" id="mensagem"></div>.
    tipo: "aviso" deixa a mensagem roxa, "erro" deixa vermelha;
    sem tipo, ela fica verde. */
+
 let temporizadorMensagem;
 
 function mostrarMensagem(texto, tipo) {
   const caixa = document.getElementById("mensagem");
 
   caixa.textContent = texto;
-  caixa.className = "mensagem visivel" + (tipo === "aviso" ? " aviso" : tipo === "erro" ? " erro" : "");
+  caixa.className = "mensagem visivel" +
+    (tipo === "aviso" ? " aviso" : tipo === "erro" ? " erro" : "");
+
   clearTimeout(temporizadorMensagem);
 
   temporizadorMensagem = setTimeout(function () {
