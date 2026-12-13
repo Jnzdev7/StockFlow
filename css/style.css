@@ -1775,3 +1775,676 @@ html.painel-aberto .mensagem {
     transition: none;
   }
 }
+
+/* ---------- 16. RESPONSIVIDADE GLOBAL ---------- */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+.principal {
+  width: auto;
+  min-width: 0;
+}
+
+.topo,
+.conteudo,
+.cartao,
+.tabela-card,
+.pdv-card,
+.cad-card,
+.periodo,
+.canais-hoje,
+.grafico-card,
+.receita-card {
+  min-width: 0;
+}
+
+@media (max-width: 1200px) {
+  .topo {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .conteudo {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .topo__direita {
+    gap: 10px;
+  }
+
+  .loja {
+    padding-right: 12px;
+  }
+
+  .loja__avatar {
+    width: 54px;
+    height: 54px;
+  }
+
+  .heroi {
+    padding-left: 38px;
+  }
+
+  .heroi__loja {
+    right: 85px;
+  }
+
+  .chip--alta {
+    right: 30px;
+  }
+
+  .chip--pedidos {
+    right: 210px;
+  }
+
+  .canais {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .atalhos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .menu {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 74px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    flex-direction: row;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .menu__logo,
+  .menu__ajuda {
+    display: none;
+  }
+
+  .menu__nav {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 4px;
+  }
+
+  .menu__item {
+    min-width: 0;
+    flex: 1 1 0;
+    height: 58px;
+    padding: 7px 4px 6px;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 14px;
+    font-size: 0.78rem;
+  }
+
+  .menu__item .icone {
+    width: 21px;
+    height: 21px;
+  }
+
+  .principal {
+    margin-left: 0;
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+
+  .topo {
+    min-height: 112px;
+  }
+
+  .topo h1 {
+    font-size: 2rem;
+  }
+
+  .conteudo {
+    gap: 24px;
+  }
+
+  .heroi {
+    min-height: 275px;
+  }
+
+  .duas-colunas,
+  .rel-duas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .canais-resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .periodo-datas,
+  .periodo-chips,
+  .sync-opcoes {
+    width: 100%;
+  }
+
+  .campo-data {
+    flex: 1 1 180px;
+  }
+
+  .campo-data input {
+    width: 100%;
+  }
+
+  .mensagem {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 700px) {
+  .topo {
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 16px;
+  }
+
+  .topo__direita {
+    width: 100%;
+  }
+
+  .loja {
+    flex: 1 1 auto;
+  }
+
+  .loja strong {
+    font-size: 1.05rem;
+  }
+
+  .loja__data {
+    font-size: 0.95rem;
+  }
+
+  .botao-tema,
+  .pilula-canais {
+    height: 48px;
+  }
+
+  .pilula-canais {
+    flex: 1 1 210px;
+    justify-content: center;
+  }
+
+  .conteudo,
+  .conteudo--estoque {
+    padding: 20px 16px 32px;
+  }
+
+  .conteudo--estoque {
+    padding-top: 24px;
+  }
+
+  .cartao,
+  .analitico {
+    border-radius: 20px;
+  }
+
+  .heroi {
+    height: auto;
+    min-height: 220px;
+    padding: 28px 24px;
+    border-radius: 24px;
+  }
+
+  .heroi h2 {
+    margin: 24px 0 16px;
+    font-size: clamp(1.8rem, 9vw, 2.4rem);
+  }
+
+  .heroi p {
+    font-size: 1.05rem;
+  }
+
+  .etiqueta {
+    height: 36px;
+    line-height: 36px;
+    font-size: 0.82rem;
+  }
+
+  .controle,
+  .prazos,
+  .semana,
+  .periodo,
+  .canais-hoje,
+  .grafico-card,
+  .receita-card {
+    padding: 20px;
+  }
+
+  .controle__cabecalho {
+    align-items: stretch;
+  }
+
+  .pausar {
+    width: 100%;
+  }
+
+  .atalhos-secao {
+    margin-top: 24px;
+  }
+
+  .atalho {
+    min-height: 120px;
+    padding: 18px;
+  }
+
+  .atalho__texto strong {
+    line-height: 26px;
+  }
+
+  .prazo {
+    align-items: flex-start;
+  }
+
+  .prazo__info strong {
+    font-size: 1.05rem;
+  }
+
+  .prazo__info small {
+    font-size: 0.95rem;
+  }
+
+  .badge {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 0.82rem;
+  }
+
+  .faturamento {
+    padding: 22px;
+  }
+
+  .faturamento strong {
+    font-size: clamp(1.8rem, 8vw, 2.2rem);
+  }
+
+  .pagina-titulo {
+    margin: 14px 0 12px;
+    font-size: clamp(2.1rem, 10vw, 2.8rem);
+    line-height: 1.08;
+  }
+
+  .pagina-acoes,
+  .etiquetas-canais {
+    width: 100%;
+  }
+
+  .etiquetas-canais {
+    justify-content: flex-start;
+  }
+
+  .tabela-topo {
+    padding: 18px;
+  }
+
+  .tabela-filtros,
+  #campoBusca,
+  .campo--select {
+    width: 100%;
+  }
+
+  .tabela-filtros {
+    display: grid;
+  }
+
+  .sincronizar {
+    align-items: stretch;
+  }
+
+  .sync-opcoes,
+  .sync-opcao {
+    width: 100%;
+  }
+
+  .sync-opcao {
+    justify-content: flex-start;
+  }
+
+  .pdv-card,
+  .cad-card {
+    padding: 24px 18px;
+  }
+
+  .pdv-cabecalho,
+  .cad-cabecalho {
+    align-items: flex-start;
+  }
+
+  .leitura {
+    align-items: stretch;
+  }
+
+  .leitura .botao-suave {
+    width: 100%;
+  }
+
+  .pdv-rodape,
+  .cad-rodape {
+    align-items: stretch;
+  }
+
+  .pdv-rodape .botao-primario,
+  .cad-rodape .botao-primario,
+  .cad-voltar {
+    width: 100%;
+  }
+
+  .cad-scanner {
+    align-items: flex-start;
+  }
+
+  .cad-publicar {
+    padding: 22px 18px;
+  }
+
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpi:last-child {
+    grid-column: auto;
+  }
+
+  .periodo-topo,
+  .periodo-datas,
+  .cartao-topo {
+    align-items: stretch;
+  }
+
+  .canais-resumo,
+  .giro-resumo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .analitico-topo,
+  .analitico-abas {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .analitico-corpo {
+    padding: 12px 18px 24px;
+  }
+
+  .canais-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .canal-card {
+    padding: 24px 18px 18px;
+  }
+
+  .status-geral {
+    padding: 18px;
+  }
+
+  .banner-canais {
+    padding: 14px 16px;
+  }
+
+  .banner-canais__texto {
+    min-width: 0;
+  }
+
+  .mensagem {
+    right: 16px;
+    left: 16px;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    max-width: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .menu {
+    height: 68px;
+  }
+
+  .menu__item {
+    height: 52px;
+  }
+
+  .menu__item span {
+    display: none;
+  }
+
+  .menu__item .icone {
+    width: 24px;
+    height: 24px;
+  }
+
+  .principal {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .topo h1 {
+    font-size: 1.75rem;
+  }
+
+  .loja {
+    flex-basis: 100%;
+  }
+
+  .loja__avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .botao-tema {
+    flex: 0 0 48px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  #textoTema {
+    display: none;
+  }
+
+  .pilula-canais {
+    min-width: 0;
+  }
+
+  .canais,
+  .atalhos,
+  .pagamentos,
+  .cad-campos,
+  .cad-midia,
+  .cad-opcoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .controle h3,
+  .atalhos-secao h3,
+  .prazos h3,
+  .semana h3 {
+    font-size: 1.25rem;
+  }
+
+  .canal {
+    min-height: 92px;
+  }
+
+  .canal__logo,
+  .canal__logo.mini {
+    width: 46px;
+    height: 46px;
+  }
+
+  .atalho__seta {
+    display: none;
+  }
+
+  .prazos__cabecalho,
+  .semana__cabecalho {
+    flex-wrap: wrap;
+  }
+
+  .prazo {
+    flex-wrap: wrap;
+  }
+
+  .prazo__info {
+    flex: 1 1 calc(100% - 82px);
+  }
+
+  .prazo .badge {
+    margin-left: 82px;
+  }
+
+  .semana__rodape {
+    align-items: flex-end;
+  }
+
+  .mini-logos {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .etiqueta-canal {
+    height: 50px;
+  }
+
+  .botao-primario {
+    width: 100%;
+  }
+
+  .pdv-cabecalho__icone,
+  .cad-cabecalho__icone {
+    width: 52px;
+    height: 52px;
+  }
+
+  .pdv-cabecalho,
+  .cad-cabecalho {
+    gap: 12px;
+  }
+
+  .scanner__manual {
+    align-items: stretch;
+  }
+
+  .scanner__manual .campo,
+  .scanner__manual .botao-suave,
+  .scanner__manual .botao-texto {
+    width: 100%;
+  }
+
+  .cad-foto {
+    min-height: 220px;
+  }
+
+  .cad-scanner__icone {
+    width: 58px;
+    height: 58px;
+  }
+
+  .cad-scanner .botao-suave {
+    width: 100%;
+  }
+
+  .cad-editor-barra span {
+    display: none;
+  }
+
+  .receita-item {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .receita-valor {
+    grid-column: 2;
+  }
+
+  .linha-barra {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .canal-card__valor {
+    font-size: 1.8rem;
+  }
+
+  .canal-card__numeros strong {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .conteudo,
+  .conteudo--estoque {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .topo {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .pilula-canais {
+    font-size: 0.82rem;
+  }
+
+  .menu {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .menu__nav {
+    gap: 1px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .menu {
+    height: 60px;
+  }
+
+  .menu__item {
+    height: 44px;
+  }
+
+  .principal {
+    padding-bottom: 60px;
+  }
+
+  .topo {
+    min-height: 96px;
+  }
+}
